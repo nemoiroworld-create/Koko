@@ -56,12 +56,25 @@
               <img src="assets/images/koko_logo.png" alt="Koko ✦" class="welcome-hero-logo-img">
             </div>
             <h1 class="welcome-subtitle">「ここでいい」から、「ここがいい」へ。</h1>
-            <!-- 「ここでいい」から、「ここがいい」へ。の直下のはじめるボタン -->
-            <div class="welcome-action-wrap">
-              <button type="button" class="btn-welcome-start" id="btnWelcomeStart" onclick="startAppFromWelcome()">
-                <span>はじめる</span>
-                <span class="welcome-btn-sparkle">✦</span>
-              </button>
+
+            <!-- メインの入り口：だれが使いますか？ -->
+            <div class="welcome-role-entry-box">
+              <p class="welcome-role-entry-title">だれが使いますか？</p>
+              <div class="welcome-role-choice-grid">
+                <button type="button" class="welcome-role-choice-btn role-child-entry" id="btnWelcomeStartChild"
+                  onclick="startAppFromWelcome('child')">
+                  <span class="welcome-role-emoji">👦</span>
+                  <span class="welcome-role-label">子ども</span>
+                  <span class="welcome-role-sub">すきなことから学校をさがす</span>
+                </button>
+                <button type="button" class="welcome-role-choice-btn role-parent-entry" id="btnWelcomeStartParent"
+                  onclick="startAppFromWelcome('parent')">
+                  <span class="welcome-role-emoji">👩</span>
+                  <span class="welcome-role-label">保護者</span>
+                  <span class="welcome-role-sub">通学や希望の条件を設定する</span>
+                </button>
+              </div>
+              <p class="prototype-notice-text" style="margin-top: 16px;">※現在は首都圏の代表8校で体験できるテスト版です</p>
             </div>
           </div>
         </div>
@@ -337,6 +350,8 @@
           <span style="width: 32px;"></span>
         </div>
 
+        <p class="prototype-notice-text search-prototype-notice">※現在は首都圏の代表8校で体験できるテスト版です</p>
+
         <!-- 単語から探す検索ボックス -->
         <div class="search-keyword-container">
           <div class="search-input-wrapper">
@@ -519,6 +534,7 @@
                   </button>
                 </div>
                 <h2 class="slide-question-title text-parent">保護者様のアカウント設定</h2>
+                <p class="prototype-notice-text" style="margin: -4px 0 14px; text-align: left;">※現在は首都圏の代表8校で体験できるテスト版です</p>
 
                 <!-- アイコン設定 -->
                 <div class="onboarding-avatar-card">
@@ -1094,10 +1110,10 @@
           </div>
         </div>
 
-        <!-- 親向けダッシュボード（機能5：ブロックA・B・C） -->
+        <!-- 親向けダッシュボード -->
         <div id="parentSubDashboardView" class="p-sub-view">
           <div class="dashboard-intro-card">
-            <span class="badge-phase">機能5：親向けダッシュボード</span>
+            <span class="badge-phase">親向けダッシュボード</span>
             <h2 class="title-h2 text-parent">親子の共有ダッシュボード ＆ AIギャップ分析</h2>
           </div>
 
@@ -1113,22 +1129,22 @@
            2. 子供画面（1画面1問 シュッとスライド進行）
            ======================================================== -->
       <section id="roleChildView" class="role-view">
-        <!-- 子供プログレスインジケーター（「いま ○問目 / 全部で 7問」） -->
+        <!-- 子供プログレスインジケーター（「質問 1 / 6」） -->
         <div class="wizard-progress-card">
           <div class="wizard-progress-text">
-            <span id="childProgressStepText">いま 1問目 / 全部で 7問</span>
-            <span id="childProgressSubTitle">ニックネームをおしえてね</span>
+            <span id="childProgressStepText">質問 1 / 6</span>
+            <span id="childProgressSubTitle">すきなことを見つけよう</span>
           </div>
           <div class="progress-bar-rail">
-            <div class="progress-bar-active" id="childProgressBarFill" style="width: 14.3%;"></div>
+            <div class="progress-bar-active" id="childProgressBarFill" style="width: 16.7%;"></div>
           </div>
         </div>
 
         <!-- スライド質問コンテナ（シュッとアニメーションする子供ステージ） -->
         <div class="wizard-viewport" id="childWizardViewport">
 
-          <!-- 子供・オンボーディング：Koko* はじめましてカード（画像再現） -->
-          <div id="cSlide0" class="question-slide active">
+          <!-- 子供・オンボーディング：Koko* はじめましてカード -->
+          <div id="cSlide0" class="question-slide">
             <div class="card-surface single-focus-card koko-welcome-card">
               <div class="koko-welcome-logo-wrap">
                 <img src="assets/images/koko_logo.png" alt="Koko ✦" class="koko-hero-logo-img">
@@ -1148,72 +1164,18 @@
                 </div>
               </div>
               <div class="slide-actions-bar center" style="margin-top: 24px;">
-                <button type="button" class="btn-solid-child pill-btn large-pill" onclick="nextChildSlide(1)">
+                <button type="button" class="btn-solid-child pill-btn large-pill" onclick="nextChildSlide(2)">
                   はじめる
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- 子供・質問1：子どもアカウント登録（アイコン・ニックネーム・性別） -->
-          <div id="cSlide1" class="question-slide">
+          <!-- 子供・質問1（内部ID cSlide2）：すきなことを見つける10項目（最大3つ） -->
+          <div id="cSlide2" class="question-slide active">
             <div class="card-surface single-focus-card">
-              <span class="badge-child">アカウント登録</span>
-              <h2 class="slide-question-title text-child">あなたのアカウント設定</h2>
-
-              <!-- アイコン設定 -->
-              <div class="onboarding-avatar-card">
-                <span class="edit-field-label" style="margin-bottom: 8px;">すきなアイコンをえらんでね</span>
-                <div class="onboarding-avatar-preview" id="childRegAvatarPreview">
-                  <span id="childRegAvatarEmoji">👦</span>
-                </div>
-                <div class="avatar-selection-grid" id="childRegAvatarPickerGrid">
-                  <!-- JavaScriptで動的生成 -->
-                </div>
-              </div>
-
-              <div class="slide-input-wrap">
-                <label for="cInputNickname"
-                  style="display:block; font-size:14px; font-weight:800; color:var(--text-main); margin-bottom:6px;">
-                  ニックネーム（呼び名）
-                </label>
-                <input type="text" id="cInputNickname" class="input-field large-input" value=""
-                  placeholder="例：そうた、ゆい、ニックネーム" autofocus>
-
-                <label
-                  style="display:block; font-size:14px; font-weight:800; color:var(--text-main); margin-top:20px; margin-bottom:8px;">
-                  性別
-                </label>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;" id="childGenderSelectGroup">
-                  <button type="button" class="child-gender-choice" id="btnChildGenderBoy"
-                    onclick="selectChildGender('boy')"
-                    style="padding:14px; text-align:center; border:2px solid #CBD5E1; border-radius:12px; background:#FFFFFF; cursor:pointer; transition:all 0.2s ease;">
-                    <span style="font-size:32px; display:block; margin-bottom:4px;">👦</span>
-                    <strong id="labelChildGenderBoy" style="font-size:16px; color:#475569;">男の子</strong>
-                  </button>
-                  <button type="button" class="child-gender-choice" id="btnChildGenderGirl"
-                    onclick="selectChildGender('girl')"
-                    style="padding:14px; text-align:center; border:2px solid #CBD5E1; border-radius:12px; background:#FFFFFF; cursor:pointer; transition:all 0.2s ease;">
-                    <span style="font-size:32px; display:block; margin-bottom:4px;">👧</span>
-                    <strong id="labelChildGenderGirl" style="font-size:16px; color:#475569;">女の子</strong>
-                  </button>
-                </div>
-              </div>
-
-              <div class="slide-actions-bar" style="margin-top: 24px;">
-                <button type="button" class="btn-solid-child pill-btn large-pill" onclick="nextChildSlide(2)"
-                  style="width: 100%; justify-content: center; font-size: 15px;">
-                  すきなことを見つけるワークへ進む →
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 子供・質問2：すきなことを見つける10項目（最大3つ） -->
-          <div id="cSlide2" class="question-slide">
-            <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 2 / 7</span>
-              <h2 class="slide-question-title text-child">すきなこと・ワクワクすることはどれ？（最大3つまで）</h2>
+              <span class="badge-child">質問 1 / 6</span>
+              <h2 class="slide-question-title text-child">すきなこと・ワクワクすることはどれ？（3つまで）</h2>
               <div class="selection-counter" id="interestSelectCounter">えらんだ数: 0 / 3</div>
 
               <div class="slide-input-wrap">
@@ -1225,48 +1187,48 @@
               <div class="slide-sub-input-wrap" style="margin-top: 20px;">
                 <label for="childFreeComment_step1" class="child-sublabel"
                   style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  ほかにも好きなことがあったら教えてね（任意）
+                  ほかにもすきなことがあったら教えてね（かきたい人だけ）
                 </label>
                 <textarea id="childFreeComment_step1" class="child-textarea" rows="2"
-                  placeholder="（例）レゴブロックで大きなお城を作ること、電車の路線図をながめること"></textarea>
+                  placeholder="（れい）レゴブロックでお城を作ること、電車の本を読むこと"></textarea>
               </div>
 
               <div class="slide-actions-bar between">
-                <button type="button" class="btn-outline-child" onclick="prevChildSlide(1)">← まえにもどる</button>
+                <button type="button" class="btn-outline-child" onclick="returnFromChildFirstQuestion()">← まえにもどる</button>
                 <button type="button" class="btn-solid-child" id="btnChildStep1Next" onclick="nextChildSlide(3)">
-                  次へ進む
+                  つぎへ ▶
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- 子供・質問3：楽しさの瞬間（4択＋自由記述） -->
+          <!-- 子供・質問2（内部ID cSlide3）：楽しさの瞬間（4択＋自由記述） -->
           <div id="cSlide3" class="question-slide">
             <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 3 / 7</span>
-              <h2 class="slide-question-title text-child">それが「一番楽しい！」と感じるのはどんなとき？</h2>
+              <span class="badge-child">質問 2 / 6</span>
+              <h2 class="slide-question-title text-child">どんなときに「一番たのしい！」と感じる？</h2>
 
               <div class="slide-input-wrap">
                 <div class="enjoyment-moment-grid" id="momentOptionsGrid">
                   <button type="button" class="moment-choice-btn" data-tag="moment_creation"
                     onclick="selectQuestionChoice('moment', 'moment_creation', this)">
                     <span class="moment-tag">A</span>
-                    <span class="moment-desc">自分で新しいアイデアを思いついて形にしたとき</span>
+                    <span class="moment-desc">💡 新しいアイデアを 思いついたとき</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="moment_discovery"
                     onclick="selectQuestionChoice('moment', 'moment_discovery', this)">
                     <span class="moment-tag">B</span>
-                    <span class="moment-desc">仕組みや理由がわかって「なるほど！」と思ったとき</span>
+                    <span class="moment-desc">🔍 理由やしくみが わかって「なるほど！」と思ったとき</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="moment_collaboration"
                     onclick="selectQuestionChoice('moment', 'moment_collaboration', this)">
                     <span class="moment-tag">C</span>
-                    <span class="moment-desc">友だちやチームのみんなで力を合わせてできたとき</span>
+                    <span class="moment-desc">🤝 友だちと 力を合わせて できたとき</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="moment_mastery"
                     onclick="selectQuestionChoice('moment', 'moment_mastery', this)">
                     <span class="moment-tag">D</span>
-                    <span class="moment-desc">練習や工夫を重ねて、できなかったことができるようになったとき</span>
+                    <span class="moment-desc">🔥 練習して できなかったことが できたとき</span>
                   </button>
                 </div>
               </div>
@@ -1274,46 +1236,46 @@
               <div class="slide-sub-input-wrap" style="margin-top: 20px;">
                 <label for="childFreeComment_q1" class="child-sublabel"
                   style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  自由メモ（任意）
+                  じゆうメモ（かきたい人だけ）
                 </label>
                 <textarea id="childFreeComment_q1" class="child-textarea" rows="2"
-                  placeholder="（例）じぶんで考えたゲームのルールを、友だちに「おもしろい！」って言ってもらえたとき！"></textarea>
+                  placeholder="（れい）じぶんで考えたゲームを友だちとあそんだとき！"></textarea>
               </div>
 
               <div class="slide-actions-bar between">
                 <button type="button" class="btn-outline-child" onclick="prevChildSlide(2)">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" onclick="nextChildSlide(4)">次へ進む</button>
+                <button type="button" class="btn-solid-child" onclick="nextChildSlide(4)">つぎへ ▶</button>
               </div>
             </div>
           </div>
 
-          <!-- 子供・質問4：放課後の過ごし方（4択＋自由記述） -->
+          <!-- 子供・質問3（内部ID cSlide4）：放課後の過ごし方（4択＋自由記述） -->
           <div id="cSlide4" class="question-slide">
             <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 4 / 7</span>
-              <h2 class="slide-question-title text-child">中学校に入ったら、放課後（ほうかご）や休み時間はどんなふうに過ごしたい？</h2>
+              <span class="badge-child">質問 3 / 6</span>
+              <h2 class="slide-question-title text-child">中学校の休み時間や放課後は、どうすごしたい？</h2>
 
               <div class="slide-input-wrap">
                 <div class="enjoyment-moment-grid" id="lifestyleOptionsGrid">
                   <button type="button" class="moment-choice-btn" data-tag="lifestyle_club_active"
                     onclick="selectQuestionChoice('lifestyle', 'lifestyle_club_active', this)">
                     <span class="moment-tag">A</span>
-                    <span class="moment-desc">部活に思いっきり打ちこんで、毎日汗を流したい</span>
+                    <span class="moment-desc">⚽ 部活で 思いっきり 体を動かしたい</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="lifestyle_relax_social"
                     onclick="selectQuestionChoice('lifestyle', 'lifestyle_relax_social', this)">
                     <span class="moment-tag">B</span>
-                    <span class="moment-desc">友だちとおしゃべりしたり、教室や中庭でのんびり過ごしたい</span>
+                    <span class="moment-desc">💬 友だちと おしゃべりして のんびりしたい</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="lifestyle_individual_focus"
                     onclick="selectQuestionChoice('lifestyle', 'lifestyle_individual_focus', this)">
                     <span class="moment-tag">C</span>
-                    <span class="moment-desc">図書館や好きな教室で、じぶんの趣味や勉強に没頭したい</span>
+                    <span class="moment-desc">📚 図書館や教室で すきなことに 集中したい</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="lifestyle_event_driven"
                     onclick="selectQuestionChoice('lifestyle', 'lifestyle_event_driven', this)">
                     <span class="moment-tag">D</span>
-                    <span class="moment-desc">季節のお祭りや行事の準備を、学年を超えてみんなでワイワイやりたい</span>
+                    <span class="moment-desc">🎉 文化祭や行事の準備を みんなでやりたい</span>
                   </button>
                 </div>
               </div>
@@ -1321,46 +1283,46 @@
               <div class="slide-sub-input-wrap" style="margin-top: 20px;">
                 <label for="childFreeComment_q2" class="child-sublabel"
                   style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  自由メモ（任意）
+                  じゆうメモ（かきたい人だけ）
                 </label>
                 <textarea id="childFreeComment_q2" class="child-textarea" rows="2"
-                  placeholder="（例）放課後に理科室へ行って、友だちとずっと実験の続きをやりたい！"></textarea>
+                  placeholder="（れい）放課後に理科室で友だちと実験したい！"></textarea>
               </div>
 
               <div class="slide-actions-bar between">
                 <button type="button" class="btn-outline-child" onclick="prevChildSlide(3)">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" onclick="nextChildSlide(5)">次へ進む</button>
+                <button type="button" class="btn-solid-child" onclick="nextChildSlide(5)">つぎへ ▶</button>
               </div>
             </div>
           </div>
 
-          <!-- 子供・質問5：授業スタイル（4択＋自由記述） -->
+          <!-- 子供・質問4（内部ID cSlide5）：授業スタイル（4択＋自由記述） -->
           <div id="cSlide5" class="question-slide">
             <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 5 / 7</span>
-              <h2 class="slide-question-title text-child">どんな授業（じゅぎょう）の時間が一番ワクワクしそう？</h2>
+              <span class="badge-child">質問 4 / 6</span>
+              <h2 class="slide-question-title text-child">どんな授業（じゅぎょう）が一番ワクワクしそう？</h2>
 
               <div class="slide-input-wrap">
                 <div class="enjoyment-moment-grid" id="studyOptionsGrid">
                   <button type="button" class="moment-choice-btn" data-tag="study_lecture_expert"
                     onclick="selectQuestionChoice('study', 'study_lecture_expert', this)">
                     <span class="moment-tag">A</span>
-                    <span class="moment-desc">先生の話がとても面白くて、知らなかったことをグングン学べる授業</span>
+                    <span class="moment-desc">📖 知らないことを どんどん学べる 授業</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="study_inquiry_ict"
                     onclick="selectQuestionChoice('study', 'study_inquiry_ict', this)">
                     <span class="moment-tag">B</span>
-                    <span class="moment-desc">タブレットやパソコンを使って、自分で調べたり発表したりする授業</span>
+                    <span class="moment-desc">💻 パソコンやタブレットを 使って調べる 授業</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="study_hands_on"
                     onclick="selectQuestionChoice('study', 'study_hands_on', this)">
                     <span class="moment-tag">C</span>
-                    <span class="moment-desc">実験や外での観察、見学など、実際に手や体を動かす授業</span>
+                    <span class="moment-desc">🧪 実験や観察など 実際に手を動かす 授業</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="study_discussion_group"
                     onclick="selectQuestionChoice('study', 'study_discussion_group', this)">
                     <span class="moment-tag">D</span>
-                    <span class="moment-desc">クラスの友だちと意見を出し合って、正解が一つではない問題を考える授業</span>
+                    <span class="moment-desc">🗣️ みんなで意見を出し合って 考える 授業</span>
                   </button>
                 </div>
               </div>
@@ -1368,23 +1330,23 @@
               <div class="slide-sub-input-wrap" style="margin-top: 20px;">
                 <label for="childFreeComment_q3" class="child-sublabel"
                   style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  自由メモ（任意）
+                  じゆうメモ（かきたい人だけ）
                 </label>
                 <textarea id="childFreeComment_q3" class="child-textarea" rows="2"
-                  placeholder="（例）教科書にのっていない不思議なことを、外に出てみんなで調べたい！"></textarea>
+                  placeholder="（れい）外に出てみんなでいろいろなことを調べたい！"></textarea>
               </div>
 
               <div class="slide-actions-bar between">
                 <button type="button" class="btn-outline-child" onclick="prevChildSlide(4)">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" onclick="nextChildSlide(6)">次へ進む</button>
+                <button type="button" class="btn-solid-child" onclick="nextChildSlide(6)">つぎへ ▶</button>
               </div>
             </div>
           </div>
 
-          <!-- 子供・質問6：学校の設備・お気に入りの場所（4択＋自由記述） -->
+          <!-- 子供・質問5（内部ID cSlide6）：学校の設備・お気に入りの場所（4択＋自由記述） -->
           <div id="cSlide6" class="question-slide">
             <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 6 / 7</span>
+              <span class="badge-child">質問 5 / 6</span>
               <h2 class="slide-question-title text-child">学校の中に、こんな場所があったらうれしい？</h2>
 
               <div class="slide-input-wrap">
@@ -1392,22 +1354,22 @@
                   <button type="button" class="moment-choice-btn" data-tag="facility_rich_library"
                     onclick="selectQuestionChoice('facility', 'facility_rich_library', this)">
                     <span class="moment-tag">A</span>
-                    <span class="moment-desc">本がたくさん並んでいて、静かに落ち着ける広くてきれいな図書館</span>
+                    <span class="moment-desc">📕 本がたくさんある 広くてきれいな 図書館</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="facility_maker_lab"
                     onclick="selectQuestionChoice('facility', 'facility_maker_lab', this)">
                     <span class="moment-tag">B</span>
-                    <span class="moment-desc">本格的な実験器具や工作の道具、パソコンがそろった特別な教室</span>
+                    <span class="moment-desc">🔬 実験道具やパソコンが そろった 特別な教室</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="facility_sports_arena"
                     onclick="selectQuestionChoice('facility', 'facility_sports_arena', this)">
                     <span class="moment-tag">C</span>
-                    <span class="moment-desc">広いグラウンドやきれいな体育館など、思いきり運動できる設備</span>
+                    <span class="moment-desc">🏃 広いグラウンドや きれいな 体育館</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="facility_open_lounge"
                     onclick="selectQuestionChoice('facility', 'facility_open_lounge', this)">
                     <span class="moment-tag">D</span>
-                    <span class="moment-desc">日当たりがよくて、ベンチや芝生があって友だちと語り合える中庭やラウンジ</span>
+                    <span class="moment-desc">🌳 友だちと語り合える 芝生や 中庭</span>
                   </button>
                 </div>
               </div>
@@ -1415,46 +1377,46 @@
               <div class="slide-sub-input-wrap" style="margin-top: 20px;">
                 <label for="childFreeComment_q4" class="child-sublabel"
                   style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  自由メモ（任意）
+                  じゆうメモ（かきたい人だけ）
                 </label>
                 <textarea id="childFreeComment_q4" class="child-textarea" rows="2"
-                  placeholder="（例）ボルダリングができる壁があったり、秘密基地みたいな読書スペースがあったら最高！"></textarea>
+                  placeholder="（れい）ひみつ基地みたいな読書スペースがあったらいいな！"></textarea>
               </div>
 
               <div class="slide-actions-bar between">
                 <button type="button" class="btn-outline-child" onclick="prevChildSlide(5)">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" onclick="nextChildSlide(7)">次へ進む</button>
+                <button type="button" class="btn-solid-child" onclick="nextChildSlide(7)">つぎへ ▶</button>
               </div>
             </div>
           </div>
 
-          <!-- 子供・質問7：先生や先輩との関係（4択＋自由記述）＆完了 -->
+          <!-- 子供・質問6（内部ID cSlide7）：先生や先輩との関係（4択＋自由記述）＆完了 -->
           <div id="cSlide7" class="question-slide">
             <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 7 / 7</span>
-              <h2 class="slide-question-title text-child">どんな先生や先輩がいる学校だと、安心して楽しく通えそう？</h2>
+              <span class="badge-child">質問 6 / 6</span>
+              <h2 class="slide-question-title text-child">どんな先生や先輩がいる学校だと安心できる？</h2>
 
               <div class="slide-input-wrap">
                 <div class="enjoyment-moment-grid" id="relationOptionsGrid">
                   <button type="button" class="moment-choice-btn" data-tag="relation_supportive_care"
                     onclick="selectQuestionChoice('relation', 'relation_supportive_care', this)">
                     <span class="moment-tag">A</span>
-                    <span class="moment-desc">困ったときにすぐ相談に乗ってくれて、勉強をていねいに教えてくれる先生</span>
+                    <span class="moment-desc">✏️ 困ったときに 勉強をていねいに 教えてくれる</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="relation_autonomous_trust"
                     onclick="selectQuestionChoice('relation', 'relation_autonomous_trust', this)">
                     <span class="moment-tag">B</span>
-                    <span class="moment-desc">「やってみたい！」と思ったことを、自由に応援して見守ってくれる先生</span>
+                    <span class="moment-desc">🚀 「やってみたい！」を 応援して 見守ってくれる</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="relation_passion_peer"
                     onclick="selectQuestionChoice('relation', 'relation_passion_peer', this)">
                     <span class="moment-tag">C</span>
-                    <span class="moment-desc">好きなことや趣味の話で、友だちみたいに熱く語り合える先輩や先生</span>
+                    <span class="moment-desc">😄 趣味や好きなことの話を 楽しくできる</span>
                   </button>
                   <button type="button" class="moment-choice-btn" data-tag="relation_disciplined_order"
                     onclick="selectQuestionChoice('relation', 'relation_disciplined_order', this)">
                     <span class="moment-tag">D</span>
-                    <span class="moment-desc">ルールやマナーをしっかり教えてくれて、みんなが気持ちよく過ごせる学校</span>
+                    <span class="moment-desc">✨ ルールやマナーを しっかり教えてくれる</span>
                   </button>
                 </div>
               </div>
@@ -1462,36 +1424,62 @@
               <div class="slide-sub-input-wrap" style="margin-top: 20px;">
                 <label for="childFreeComment_q5" class="child-sublabel"
                   style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  自由メモ（任意）
+                  じゆうメモ（かきたい人だけ）
                 </label>
                 <textarea id="childFreeComment_q5" class="child-textarea" rows="2"
-                  placeholder="（例）へんな質問をしても笑わずに、いっしょに真剣になって考えてくれる先生がいい！"></textarea>
+                  placeholder="（れい）いっしょに考えてくれるやさしい先生がいい！"></textarea>
               </div>
 
               <div class="slide-actions-bar between">
                 <button type="button" class="btn-outline-child" onclick="prevChildSlide(6)">← まえにもどる</button>
                 <button type="button" class="btn-solid-child" onclick="finishChildQuestionsAndSlideToResult()">
-                  ぴったりな学校を見る！（完了）
+                  けっかを みる！
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- 子供・結果：学校マッチング（上位3校） -->
+          <!-- 子供・結果：学校マッチング（上位3校）＋診断後のニックネーム・アイコン設定 -->
           <div id="cSlideResult" class="question-slide">
             <div class="card-surface single-focus-card">
               <div class="result-header-status-bar">
-                <span class="badge-child">マッチング結果</span>
+                <span class="badge-child">マッチングけっか</span>
                 <span class="saved-data-pill">✓ マイページに保存済み</span>
               </div>
-              <h2 class="slide-question-title text-child">あなたにぴったりの中学校 TOP 3</h2>
+              <h2 class="slide-question-title text-child">キミにぴったりの中学校 TOP 3</h2>
 
               <!-- その子に合っているポイントをどどんと表示するバナー -->
               <div id="childMatchingFitBanner" style="margin-bottom: 24px;"></div>
 
               <div class="recommended-schools-grid" id="childRecommendedList"></div>
 
-              <div class="slide-actions-bar between">
+              <!-- 診断後のニックネーム ＆ アイコン登録カード（性別選択なし・シンプル） -->
+              <div class="child-post-profile-card" id="childPostProfileCard">
+                <h3 class="child-post-profile-title">✨ ニックネームとアイコンを決めよう！</h3>
+                <p class="child-post-profile-sub">あとからマイページでも変えられるよ</p>
+                <div class="onboarding-avatar-card" style="margin-bottom: 14px;">
+                  <div class="onboarding-avatar-preview" id="childRegAvatarPreview">
+                    <span id="childRegAvatarEmoji">👦</span>
+                  </div>
+                  <div class="avatar-selection-grid" id="childRegAvatarPickerGrid">
+                    <!-- JavaScriptで動的生成 -->
+                  </div>
+                </div>
+                <div class="slide-input-wrap" style="margin-bottom: 12px;">
+                  <label for="cInputNickname"
+                    style="display:block; font-size:14px; font-weight:800; color:var(--text-main); margin-bottom:6px;">
+                    ニックネーム
+                  </label>
+                  <input type="text" id="cInputNickname" class="input-field large-input" value=""
+                    placeholder="れい：そうた、ゆい">
+                </div>
+                <button type="button" class="btn-outline-child" style="width: 100%; justify-content: center;"
+                  onclick="saveChildPostResultProfile(true)">
+                  このニックネーム・アイコンで保存する
+                </button>
+              </div>
+
+              <div class="slide-actions-bar between" style="margin-top: 20px;">
                 <button type="button" class="btn-outline-child" onclick="startChildQuestionEdit()">
                   ✎ 質問をやり直す
                 </button>
@@ -1722,7 +1710,7 @@
                 </div>
 
                 <div class="slide-actions-bar">
-                  <button type="button" class="btn-solid-child" onclick="nextReviewSlide(2)">次へ進む</button>
+                  <button type="button" class="btn-solid-child" onclick="nextReviewSlide(2)">つぎへ ▶</button>
                 </div>
               </div>
             </div>
@@ -1738,8 +1726,8 @@
                 </div>
 
                 <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline-child" onclick="prevReviewSlide(1)">← 前に戻る</button>
-                  <button type="button" class="btn-solid-child" onclick="nextReviewSlide(3)">次へ進む</button>
+                  <button type="button" class="btn-outline-child" onclick="prevReviewSlide(1)">← まえにもどる</button>
+                  <button type="button" class="btn-solid-child" onclick="nextReviewSlide(3)">つぎへ ▶</button>
                 </div>
               </div>
             </div>
@@ -1755,8 +1743,8 @@
                 </div>
 
                 <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline-child" onclick="prevReviewSlide(2)">← 前に戻る</button>
-                  <button type="button" class="btn-solid-child" onclick="nextReviewSlide(4)">次へ進む</button>
+                  <button type="button" class="btn-outline-child" onclick="prevReviewSlide(2)">← まえにもどる</button>
+                  <button type="button" class="btn-solid-child" onclick="nextReviewSlide(4)">つぎへ ▶</button>
                 </div>
               </div>
             </div>
@@ -1785,14 +1773,14 @@
 
                 <div class="slide-input-wrap">
                   <label for="reviewFreeMemoInput" class="form-label text-child" id="reviewFreeMemoFieldLabel">
-                    自由メモ（任意）：
+                    じゆうメモ（かきたい人だけ）：
                   </label>
                   <textarea id="reviewFreeMemoInput" class="child-textarea" rows="3"
                     placeholder="例「ロボット部があるか見てみたい」「食堂のメニューを食べてみたい」など"></textarea>
                 </div>
 
                 <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline-child" onclick="prevReviewSlide(3)">← 前に戻る</button>
+                  <button type="button" class="btn-outline-child" onclick="prevReviewSlide(3)">← まえにもどる</button>
                   <button type="button" class="btn-solid-child" id="btnSubmitReviewWizard"
                     onclick="saveReviewWizardRecord()">✦ 期待を記録する</button>
                 </div>
@@ -1860,11 +1848,11 @@
           </div>
         </div>
 
-        <!-- 質問回答済みデータ（質問解答データ：回答を編集するボタンの表示のみ） -->
+        <!-- 質問回答済みデータ（質問回答データ：回答を編集するボタンの表示のみ） -->
         <div class="card-surface mypage-child-answers-card" id="mypageChildAnswersCard" style="margin-bottom: 20px;">
           <div class="phase-header flex-between-header" style="margin-bottom: 0;">
             <div>
-              <h3 class="title-h2 text-child" style="margin: 0;">質問解答データ</h3>
+              <h3 class="title-h2 text-child" style="margin: 0;">質問回答データ</h3>
             </div>
             <button type="button" class="btn-edit-answers-pill" id="btnEditChildAnswersMypage"
               onclick="startChildQuestionEdit()">
@@ -1874,23 +1862,16 @@
           <div class="mypage-answers-summary-box" id="mypageChildAnswersSummary" style="display: none;"></div>
         </div>
 
-        <!-- アカウント・データ管理設定カード -->
-        <div class="card-surface" id="mypageAccountSection" style="margin-top: 20px;">
-          <div class="phase-header">
-            <span class="badge-phase">データ管理</span>
-            <h3 class="title-h2">データ管理・体験モード</h3>
+        <!-- テスト用メニュー（誤タップ防止のため最下部に控えめに配置） -->
+        <div class="mypage-test-menu-card" id="mypageAccountSection">
+          <div class="mypage-test-menu-header">
+            <span class="mypage-test-menu-label">テスト用メニュー</span>
           </div>
-          <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px;">
-            <button type="button" class="btn-outline btn-sm" onclick="loadDemoData()"
-              style="color: #4F46E5; border-color: #6366F1; background: #EEF2FF; text-align: center; font-weight: 700; padding: 12px; border-radius: 12px; font-size: 14px;">
+          <div class="mypage-test-menu-actions">
+            <button type="button" class="btn-test-menu-demo" onclick="loadDemoData()">
               💡 デモデータで体験する
             </button>
-            <button type="button" class="btn-outline btn-sm" onclick="openProfileEditModal()"
-              style="text-align: center; font-weight: 700;">
-              ✎ アカウント名・アイコンを変更する
-            </button>
-            <button type="button" class="btn-outline btn-sm" onclick="resetAppData()"
-              style="color: #DC2626; border-color: #F87171; background: #FFF5F5; text-align: center; font-weight: 700; padding: 12px; border-radius: 12px; font-size: 14px;">
+            <button type="button" class="btn-test-menu-reset" onclick="resetAppData()">
               🗑️ データをリセット
             </button>
           </div>
@@ -1967,7 +1948,7 @@
         <div class="profile-modal-body">
           <div class="phase-header" style="margin-bottom: 16px;">
             <span class="badge-phase">設定</span>
-            <h3 class="title-h2">プロフィールを編集</h3>
+            <h3 class="title-h2" id="profileEditModalTitle">プロフィールを編集</h3>
           </div>
 
           <div class="profile-edit-field-group">

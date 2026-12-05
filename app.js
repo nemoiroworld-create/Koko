@@ -683,13 +683,17 @@ function showWelcomeView() {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-function startAppFromWelcome() {
+function startAppFromWelcome(selectedRole = 'parent') {
   document.body.classList.remove('welcome-active');
   const welcomeView = document.getElementById('roleWelcomeView');
   if (welcomeView) {
     welcomeView.classList.remove('active');
   }
-  startParentOnboarding();
+  if (selectedRole === 'child') {
+    startChildOnboarding();
+  } else {
+    startParentOnboarding();
+  }
 }
 window.startAppFromWelcome = startAppFromWelcome;
 
@@ -2052,10 +2056,11 @@ function renderSchoolSearchList(filterType = 'all') {
         </div>
       `;
     } else {
+      const isChildSearchView = currentUserMode === 'child';
       emptyBox.innerHTML = `
         <div class="search-empty-box">
-          <p class="empty-title">条件に合う通学可能な学校が見つかりませんでした</p>
-          <p class="empty-desc">${isCommuteAny ? '検索キーワードを変更するか、絞り込み条件をリセットしてみてください。' : `保護者画面の通学時間上限（現在：${commuteLimit}分）を少し広げるか、検索キーワードを変更してみてください。`}</p>
+          <p class="empty-title">${isChildSearchView ? '条件に合う学校が見つかりませんでした' : '条件に合う通学可能な学校が見つかりませんでした'}</p>
+          <p class="empty-desc">${isCommuteAny ? (isChildSearchView ? 'ほかのことばでさがしてみてね。' : '検索キーワードを変更するか、絞り込み条件をリセットしてみてください。') : (isChildSearchView ? `おうちの人が設定した通学時間（${commuteLimit}分）を広げるか、ほかのことばでさがしてみてね。` : `おうちの方が設定した通学時間上限（現在：${commuteLimit}分）を少し広げるか、検索キーワードを変更してみてください。`)}</p>
           <button type="button" class="btn-outline btn-sm" onclick="clearKeywordSearch(); filterByQuickTag('all', document.querySelector('.quick-tag-chip'))">
             検索条件をリセット
           </button>
@@ -4342,7 +4347,31 @@ function finishParentRegistrationAndGoHome() {
   switchAppView('home');
 }
 
+function saveChildPostResultProfile(showFeedback = false) {
+  const nickInput = document.getElementById('cInputNickname');
+  const nickVal = nickInput ? nickInput.value.trim() : "";
+  if (nickVal) {
+    AppSchema.child_name = nickVal;
+  } else if (!AppSchema.child_name) {
+    AppSchema.child_name = "お子さま";
+  }
+  if (selectedChildRegAvatar) {
+    AppSchema.child_avatar = selectedChildRegAvatar;
+  }
+  saveAppStateToLocalStorage();
+  renderMypageProfileHeader();
+  if (showFeedback) {
+    const btn = document.querySelector('#childPostProfileCard button.btn-outline-child');
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = "✓ 保存したよ！";
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    }
+  }
+}
+
 function finishChildRegistrationAndGoHome() {
+  saveChildPostResultProfile(false);
   exitOnboardingMode();
   switchUserMode('child');
   switchAppView('home');
@@ -4485,17 +4514,17 @@ function simulateChildLogin() {
 }
 
 // ==========================================
-// 6. 【子供モード】1問1画面 シュッとスライド進行（全7問）
+// 6. 【子供モード】1問1画面 シュッとスライド進行（全6問＋結果画面）
 // ==========================================
 const CHILD_SLIDE_TITLES = [
-  "ニックネームをおしえてね",
+  "ニックネームとアイコン",
   "すきなことを見つけよう",
-  "一番楽しい瞬間",
-  "放課後や休み時間の過ごし方",
-  "ワクワクする授業スタイル",
+  "一番たのしいとき",
+  "休み時間や放課後",
+  "ワクワクする授業",
   "学校にあったらうれしい場所",
-  "先生や先輩との関係",
-  "あなたにぴったりの中学校 TOP 3"
+  "先生や先輩とのこと",
+  "キミにぴったりの中学校 TOP 3"
 ];
 
 function updateChildProgressIndicator(step) {
@@ -4508,20 +4537,29 @@ function updateChildProgressIndicator(step) {
 
   if (step === 0) {
     stepText.textContent = "Koko* へようこそ";
-    subTitle.textContent = "あなたの好きを見つけよう";
+    subTitle.textContent = "じぶんの「すき」を見つけよう";
     fillBar.style.width = "10%";
-  } else if (step === 1) {
-    stepText.textContent = "アカウント登録";
-    subTitle.textContent = "あなたのアカウント設定";
-    fillBar.style.width = "14%";
-  } else if (step <= 7) {
-    stepText.textContent = `ワーク ${step - 1} / 6`;
+  } else if (step >= 2 && step <= 7) {
+    const qNum = step - 1;
+    stepText.textContent = `質問 ${qNum} / 6`;
     subTitle.textContent = CHILD_SLIDE_TITLES[step - 1];
-    fillBar.style.width = `${(step / 7) * 100}%`;
+    fillBar.style.width = `${(qNum / 6) * 100}%`;
   } else {
-    stepText.textContent = "完了！";
+    stepText.textContent = "かんりょう！";
     subTitle.textContent = CHILD_SLIDE_TITLES[7];
     fillBar.style.width = "100%";
+  }
+}
+
+function returnFromChildFirstQuestion() {
+  saveChildFreeComments();
+  if (document.body.classList.contains('onboarding-active') && !isChildConfigured()) {
+    exitOnboardingMode();
+    showWelcomeView();
+  } else {
+    exitOnboardingMode();
+    switchUserMode('child');
+    switchAppView('home');
   }
 }
 
@@ -4629,39 +4667,15 @@ function resetChildQuestionFormIfUncompleted() {
 }
 
 function nextChildSlide(targetStep) {
-  // スライド0（開始画面）から質問1へ進むとき、未完了なら初期化
-  if (childCurrentStep === 0 && targetStep === 1) {
+  // スライド0（開始画面）から質問1（cSlide2）へ進むとき、未完了なら初期化
+  if (childCurrentStep === 0 && targetStep === 2) {
     resetChildQuestionFormIfUncompleted();
   }
 
-  // 質問1：ニックネーム・アイコン・性別保存
-  if (childCurrentStep === 1) {
-    const nickInput = document.getElementById('cInputNickname');
-    const nickVal = nickInput ? nickInput.value.trim() : "";
-    if (nickVal) {
-      AppSchema.child_name = nickVal;
-    } else {
-      AppSchema.child_name = "お子さま";
-    }
-
-    if (!AppSchema.child_profile) {
-      AppSchema.child_profile = {};
-    }
-    if (!AppSchema.child_profile.gender) {
-      alert("性別（男の子または女の子）をどちらか選んでね！");
-      return;
-    }
-
-    AppSchema.child_avatar = selectedChildRegAvatar || AppSchema.child_avatar || "👦";
-
-    renderMypageProfileHeader();
-    saveAppStateToLocalStorage();
-  }
-
-  // 質問2：すきなこと選択チェック
+  // 質問1（cSlide2）：すきなこと選択チェック
   if (childCurrentStep === 2) {
     if (AppSchema.child_profile.interests.length === 0) {
-      alert("すきなことを少なくとも1つ選んでね！");
+      alert("すきなことを 1つ以上 えらんでね！");
       return;
     }
   }
@@ -4777,11 +4791,15 @@ function finishChildQuestionsAndSlideToResult() {
 
   // 回答完了フラグを立ててマイページ・localStorageに保存
   AppSchema.child_profile.is_completed = true;
+  if (!AppSchema.child_avatar) {
+    AppSchema.child_avatar = selectedChildRegAvatar || "👦";
+  }
   saveAppStateToLocalStorage();
 
   executeSchoolMatching();
   renderChildRecommendedSchools();
   renderMypageChildProfile();
+  renderChildRegAvatarPicker();
 
   const currentEl = getChildSlideEl(childCurrentStep);
   const nextEl = getChildSlideEl('result');
@@ -4790,14 +4808,14 @@ function finishChildQuestionsAndSlideToResult() {
   });
 }
 
-// マイページまたは結果画面から回答を編集する
+// マイページまたは結果画面から回答を編集する（登録をスキップしてすぐに質問1＝cSlide2から開始）
 function startChildQuestionEdit() {
-  if (currentUserMode === 'parent') {
+  if (currentUserMode !== 'child') {
     switchUserMode('child');
   }
   switchAppView('child');
 
-  // スライドの表示リセット（スライド1へ）
+  // スライドの表示リセット（質問1＝cSlide2へ）
   for (let i = 0; i <= 7; i++) {
     const el = document.getElementById(`cSlide${i}`);
     if (el) {
@@ -4811,13 +4829,13 @@ function startChildQuestionEdit() {
     resEl.classList.remove('active');
   }
 
-  const slide1 = document.getElementById('cSlide1');
-  if (slide1) {
-    slide1.style.display = 'block';
-    slide1.classList.add('active');
+  const firstSlide = document.getElementById('cSlide2');
+  if (firstSlide) {
+    firstSlide.style.display = 'block';
+    firstSlide.classList.add('active');
   }
-  childCurrentStep = 1;
-  updateChildProgressIndicator(1);
+  childCurrentStep = 2;
+  updateChildProgressIndicator(2);
 
   if (!AppSchema.child_profile || !AppSchema.child_profile.is_completed) {
     resetChildQuestionFormIfUncompleted();
@@ -5015,8 +5033,8 @@ function getFilteredSchoolsByParentStrictRules(baseSchoolList = SCHOOL_DATABASE)
   const parentCond = AppSchema.parent_profile.conditions || {};
   const strictKeys = AppSchema.parent_profile.strict_filters || [];
 
-  // ★重要：子供の性別フィルター（男の子なら女子校は100%除外、女の子なら男子校は100%除外）
-  const childGender = (AppSchema.child_profile && AppSchema.child_profile.gender) || "boy";
+  // 子供の性別フィルター（明示的に設定されている場合のみ適用）
+  const childGender = (AppSchema.child_profile && AppSchema.child_profile.gender) || "";
   let targetSchoolList = baseSchoolList;
   if (childGender === "boy") {
     targetSchoolList = targetSchoolList.filter(school => school.gender_type !== "girls");
@@ -5147,7 +5165,7 @@ function executeSchoolMatching() {
 
   // もし条件が厳格すぎて0校になった場合でも、絶対に遠隔地（北海道や青森等）や性別不一致（男の子に対する女子校等）は復活させない
   if (survivedSchools.length === 0) {
-    const childGender = (childProfile && childProfile.gender) || "boy";
+    const childGender = (childProfile && childProfile.gender) || "";
     survivedSchools = SCHOOL_DATABASE.filter(school => {
       // 日常の通学可能圏内（is_commutable === true）であること
       if (school.is_commutable === false) return false;
@@ -6664,6 +6682,7 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           document.body.classList.add('onboarding-active');
           currentUserMode = 'child';
           currentRole = 'child';
+          syncChildModeBodyClass('child');
           updateHeaderModePills('child');
 
           // 他の全ビューを非表示にし、子ども画面のみ表示
@@ -6673,12 +6692,12 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           const view = document.getElementById('roleChildView');
           if (view) view.classList.add('active');
 
-          // cSlide1（子どもアカウント設定）から開始
+          // アカウント登録をスキップし、すぐに質問1（cSlide2：すきなこと選択）から開始
           for (let i = 0; i <= 7; i++) {
             const el = document.getElementById(`cSlide${i}`);
             if (el) {
-              el.style.display = (i === 1) ? 'block' : 'none';
-              el.classList.toggle('active', i === 1);
+              el.style.display = (i === 2) ? 'block' : 'none';
+              el.classList.toggle('active', i === 2);
             }
           }
           const resEl = document.getElementById('cSlideResult');
@@ -6687,8 +6706,9 @@ function setupReviewWizardUI(mode, targetPlan = null) {
             resEl.classList.remove('active');
           }
 
-          childCurrentStep = 1;
-          updateChildProgressIndicator(1);
+          childCurrentStep = 2;
+          updateChildProgressIndicator(2);
+          resetChildQuestionFormIfUncompleted();
           renderChildRegAvatarPicker();
           renderInterestSelectionGrid();
 
@@ -6729,11 +6749,16 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           const isParent = currentUserMode === 'parent';
           selectedModalAvatar = isParent ? (AppSchema.parent_avatar || "👤") : (AppSchema.child_avatar || "👦");
 
+          const titleEl = document.getElementById('profileEditModalTitle');
+          if (titleEl) {
+            titleEl.textContent = isParent ? "プロフィールを編集" : "✨ ニックネームとアイコンを決めよう！";
+          }
+
           const nameInput = document.getElementById('editProfileNameInput');
           if (nameInput) {
             const currentName = isParent ? AppSchema.parent_name : AppSchema.child_name;
             nameInput.value = (currentName && currentName !== "保護者さま" && currentName !== "お子さま") ? currentName : "";
-            nameInput.placeholder = isParent ? "例：お母さん、お父さん" : "例：ゆうき、はるか";
+            nameInput.placeholder = isParent ? "例：お母さん、お父さん" : "れい：そうた、ゆい";
           }
 
           renderAvatarPicker();

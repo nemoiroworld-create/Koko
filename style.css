@@ -692,18 +692,18 @@ body {
 .enjoyment-moment-grid, .big-select-cards-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .moment-choice-btn, .big-select-card {
-  min-height: 56px;
-  padding: 14px 18px;
-  border: 1px solid var(--border-light);
+  min-height: 58px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border-light);
   border-radius: var(--radius-sm);
   background-color: var(--bg-card);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   text-align: left;
   cursor: pointer;
   font-family: var(--font-child);
@@ -8949,6 +8949,254 @@ body.child-mode-active .school-detail-screen-header .btn-screen-fav-top.active s
   font-weight: 600;
   margin: 0;
 }
+
+/* ========================================================
+   UI・文言・導線のブラッシュアップ（フラット配色・グラデーションなし）
+   ======================================================== */
+
+/* 修正2：上部モード切替タブを控えめな簡易タブに整理 */
+.global-header .user-mode-switcher-bar {
+  background-color: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  margin-top: 6px;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: none;
+}
+
+.global-header .mode-pill-toggle {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  gap: 4px;
+  color: #64748B;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.global-header .mode-pill-toggle .mode-bullet {
+  font-size: 9px;
+}
+
+.global-header .mode-pill-toggle.active {
+  background-color: #1E2440;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+body.child-mode-active .global-header .user-mode-switcher-bar #btnModeChild.active {
+  background: #EC4899 !important;
+  color: #FFFFFF !important;
+  border-color: #EC4899 !important;
+  box-shadow: none !important;
+}
+
+/* 修正2・3：トップ画面のメイン入り口「だれが使いますか？」 */
+.welcome-role-entry-box {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 28px;
+}
+
+.welcome-role-entry-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1E2440;
+  margin: 0 0 14px;
+}
+
+.welcome-role-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.welcome-role-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 136px;
+  padding: 18px 12px;
+  border-radius: 20px;
+  border: 2px solid #CBD5E1;
+  background-color: #FFFFFF;
+  cursor: pointer;
+  font-family: var(--font-main);
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.welcome-role-choice-btn.role-child-entry {
+  border-color: #F472B6;
+  background-color: #FFF5F8;
+}
+
+.welcome-role-choice-btn.role-child-entry:hover {
+  background-color: #FCE7F3;
+  border-color: #EC4899;
+}
+
+.welcome-role-choice-btn.role-parent-entry {
+  border-color: #93C5FD;
+  background-color: #F0F7FF;
+}
+
+.welcome-role-choice-btn.role-parent-entry:hover {
+  background-color: #E0F2FE;
+  border-color: #2563EB;
+}
+
+.welcome-role-choice-btn:active {
+  transform: scale(0.98);
+}
+
+.welcome-role-emoji {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.welcome-role-label {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1E2440;
+}
+
+.welcome-role-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.35;
+}
+
+/* 修正1：子ども質問画面ボタンの高さ56px以上・間隔12px以上を保証 */
+#roleChildView .enjoyment-moment-grid {
+  gap: 12px;
+}
+
+#roleChildView .moment-choice-btn {
+  min-height: 58px;
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+#roleChildView .child-interests-grid {
+  gap: 12px;
+}
+
+#roleChildView .interest-item-card {
+  min-height: 58px;
+}
+
+#roleChildView .slide-actions-bar button {
+  min-height: 56px;
+  padding: 12px 20px;
+}
+
+/* 修正3：診断後のニックネーム・アイコン設定カード */
+.child-post-profile-card {
+  margin-top: 24px;
+  padding: 18px 16px;
+  background-color: #F8FAFC;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 18px;
+}
+
+.child-post-profile-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1E2440;
+  margin: 0 0 4px;
+  text-align: center;
+}
+
+.child-post-profile-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748B;
+  margin: 0 0 14px;
+  text-align: center;
+}
+
+/* 修正5：テスト版注釈テキスト */
+.prototype-notice-text {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1.45;
+  margin: 0;
+  text-align: center;
+}
+
+.search-prototype-notice {
+  background-color: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 6px 12px;
+  margin: 0 0 12px;
+  text-align: left;
+}
+
+/* 修正5：マイページ最下部の控えめなテスト用メニュー */
+.mypage-test-menu-card {
+  margin-top: 28px;
+  padding: 12px 14px;
+  background-color: #F8FAFC;
+  border: 1px dashed #CBD5E1;
+  border-radius: 14px;
+}
+
+.mypage-test-menu-header {
+  margin-bottom: 10px;
+}
+
+.mypage-test-menu-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.mypage-test-menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-test-menu-demo,
+.btn-test-menu-reset {
+  flex: 1 1 140px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  background-color: #FFFFFF;
+}
+
+.btn-test-menu-demo {
+  color: #4F46E5;
+  border: 1px solid #C7D2FE;
+}
+
+.btn-test-menu-demo:hover {
+  background-color: #EEF2FF;
+}
+
+.btn-test-menu-reset {
+  color: #DC2626;
+  border: 1px solid #FECACA;
+}
+
+.btn-test-menu-reset:hover {
+  background-color: #FEF2F2;
+}
+
 
 
 
