@@ -742,6 +742,7 @@ function switchAppView(viewName) {
       if (homeParent) homeParent.style.display = 'none';
       if (homeChild) homeChild.style.display = 'block';
       if (homeFamily) homeFamily.style.display = 'none';
+      renderChildSchoolZukan();
       renderHomeRecommendedSchools();
       renderHomeInterestAlternativeSchools();
     } else if (currentUserMode === 'family') {
@@ -906,9 +907,9 @@ function getChildVisualIconSvg(type, size = 38) {
 function getChildThreeVisualStrengths(school) {
   if (!school) {
     return [
-      { icon: 'flask', label: '未来の<br>サイエンス' },
-      { icon: 'globe', label: 'グローバル' },
-      { icon: 'friends', label: 'いろんな<br>仲間' }
+      { emoji: '🔬', bg: '#E0F2FE', label: '毎日じっけんができる' },
+      { emoji: '📚', bg: '#FEF3C7', label: '本がいっぱいの図書館' },
+      { emoji: '⚽', bg: '#DCFCE7', label: 'グラウンドが広い' }
     ];
   }
   const name = school.name || '';
@@ -916,75 +917,89 @@ function getChildThreeVisualStrengths(school) {
 
   if (name.includes('広尾')) {
     return [
-      { icon: 'flask', label: '未来の<br>サイエンス' },
-      { icon: 'globe', label: 'グローバル' },
-      { icon: 'friends', label: 'いろんな<br>仲間' }
+      { emoji: '🔬', bg: '#E0F2FE', label: '毎日じっけんができる' },
+      { emoji: '🌍', bg: '#FEF3C7', label: '世界のことばを話せる' },
+      { emoji: '💻', bg: '#EDE9FE', label: '1人1台パソコン学習' }
     ];
   }
   if (name.includes('渋谷教育')) {
     return [
-      { icon: 'book', label: 'じぶんで<br>しらべる' },
-      { icon: 'globe', label: 'グローバル' },
-      { icon: 'friends', label: '自由な<br>仲間' }
+      { emoji: '📚', bg: '#FEF3C7', label: 'じぶんで調べて発表' },
+      { emoji: '🌍', bg: '#E0F2FE', label: '世界とつながる毎日' },
+      { emoji: '🤝', bg: '#DCFCE7', label: 'じゆうに楽しむ仲間' }
     ];
   }
   if (name.includes('芝浦')) {
     return [
-      { icon: 'flask', label: '実験や<br>ものづくり' },
-      { icon: 'laptop', label: 'デジタル<br>・ロボ' },
-      { icon: 'friends', label: 'やさしい<br>先輩・先生' }
+      { emoji: '🤖', bg: '#EDE9FE', label: 'ロボットやものづくり' },
+      { emoji: '🔬', bg: '#E0F2FE', label: 'じっけんがもりだくさん' },
+      { emoji: '😄', bg: '#FEF3C7', label: 'やさしい先輩と先生' }
     ];
   }
   if (name.includes('開成')) {
     return [
-      { icon: 'book', label: 'ふかい<br>学び' },
-      { icon: 'sports', label: 'あつい<br>運動会' },
-      { icon: 'friends', label: '一生の<br>仲間' }
+      { emoji: '⚽', bg: '#DCFCE7', label: 'あつい運動会で大かつやく' },
+      { emoji: '📚', bg: '#FEF3C7', label: 'ふかく学べるじゅぎょう' },
+      { emoji: '🤝', bg: '#E0F2FE', label: '一生の友だちができる' }
     ];
   }
   if (name.includes('麻布')) {
     return [
-      { icon: 'sparkle', label: '自由な<br>校風' },
-      { icon: 'flask', label: 'とことん<br>研究' },
-      { icon: 'friends', label: '個性ゆたかな<br>仲間' }
+      { emoji: '✨', bg: '#FEF3C7', label: 'じゆうな校風でのびのび' },
+      { emoji: '🔬', bg: '#E0F2FE', label: 'すきなことをとことん研究' },
+      { emoji: '🎉', bg: '#FCE7F3', label: '文化祭がめちゃくちゃ熱い' }
     ];
   }
-  if (name.includes('桜蔭') || name.includes('女子学院') || name.includes('雙葉')) {
+  if (name.includes('桜蔭')) {
     return [
-      { icon: 'flask', label: '本格的な<br>実験・研究' },
-      { icon: 'book', label: '大きな<br>図書館' },
-      { icon: 'friends', label: 'やさしい<br>仲間' }
+      { emoji: '🔬', bg: '#E0F2FE', label: '本格的なじっけんができる' },
+      { emoji: '📚', bg: '#FEF3C7', label: '本が3万さつ以上の図書館' },
+      { emoji: '🤝', bg: '#FCE7F3', label: 'みんなで助け合う仲間' }
+    ];
+  }
+  if (name.includes('女子学院')) {
+    return [
+      { emoji: '✨', bg: '#FEF3C7', label: 'じぶんで考える自由な毎日' },
+      { emoji: '🎵', bg: '#FCE7F3', label: '音楽や部活がたのしい' },
+      { emoji: '🤝', bg: '#E0F2FE', label: '個性をみとめ合う仲間' }
+    ];
+  }
+  if (name.includes('雙葉')) {
+    return [
+      { emoji: '🌍', bg: '#E0F2FE', label: '英語やフランス語が学べる' },
+      { emoji: '📚', bg: '#FEF3C7', label: 'きれいな図書館で読書' },
+      { emoji: '😊', bg: '#FCE7F3', label: 'あたたかい先生と仲間' }
     ];
   }
 
   const list = [];
   if (/理科|実験|科学|サイエンス|宇宙|医|理数|ものづくり/.test(text)) {
-    list.push({ icon: 'flask', label: '未来の<br>サイエンス' });
-  }
-  if (/英語|国際|グローバル|留学|世界/.test(text)) {
-    list.push({ icon: 'globe', label: 'グローバル' });
-  }
-  if (/ICT|パソコン|デジタル|プログラミング|ロボ|3D/.test(text)) {
-    list.push({ icon: 'laptop', label: 'デジタル<br>・ICT' });
-  }
-  if (/自然|緑|フィールド|環境|キャンパス/.test(text) && list.length < 3) {
-    list.push({ icon: 'nature', label: 'ゆたかな<br>自然' });
+    list.push({ emoji: '🔬', bg: '#E0F2FE', label: '毎日じっけんができる' });
   }
   if (/図書|読書|探究|自調|論文/.test(text) && list.length < 3) {
-    list.push({ icon: 'book', label: '探究と<br>図書館' });
+    list.push({ emoji: '📚', bg: '#FEF3C7', label: '本がいっぱいの図書館' });
   }
   if (/部活|スポーツ|文武|グラウンド|運動/.test(text) && list.length < 3) {
-    list.push({ icon: 'sports', label: '部活が<br>さかん' });
+    list.push({ emoji: '⚽', bg: '#DCFCE7', label: 'グラウンドが広い' });
+  }
+  if (/英語|国際|グローバル|留学|世界/.test(text) && list.length < 3) {
+    list.push({ emoji: '🌍', bg: '#E0F2FE', label: '世界のことばが学べる' });
+  }
+  if (/ICT|パソコン|デジタル|プログラミング|ロボ|3D/.test(text) && list.length < 3) {
+    list.push({ emoji: '💻', bg: '#EDE9FE', label: 'パソコンで楽しく学ぶ' });
+  }
+  if (/自然|緑|フィールド|環境|キャンパス/.test(text) && list.length < 3) {
+    list.push({ emoji: '🌳', bg: '#DCFCE7', label: '緑がいっぱいの校庭' });
   }
 
   const defaults = [
-    { icon: 'flask', label: 'ワクワク<br>実験・探究' },
-    { icon: 'friends', label: 'いろんな<br>仲間' },
-    { icon: 'globe', label: 'ひろがる<br>世界' }
+    { emoji: '🔬', bg: '#E0F2FE', label: 'ワクワク実験・たいけん' },
+    { emoji: '📚', bg: '#FEF3C7', label: '本がたくさんある図書館' },
+    { emoji: '⚽', bg: '#DCFCE7', label: '部活や行事がたのしい' }
   ];
   for (const d of defaults) {
     if (list.length >= 3) break;
-    if (!list.some(item => item.icon === d.icon)) {
+    if (!list.some(item => item.emoji === d.emoji)) {
       list.push(d);
     }
   }
@@ -997,13 +1012,13 @@ function renderChildThreeStrengthsBoxHtml(school) {
     <div class="child-three-strengths-box">
       <div class="child-three-strengths-header">
         <span class="child-sparkle-pink">✦</span>
-        <span>この学校のすごいところ</span>
+        <span>こんな毎日がすごせるよ！</span>
       </div>
-      <div class="child-three-strengths-grid">
+      <div class="child-daily-life-list">
         ${items.map(it => `
-          <div class="child-strength-visual-tile">
-            <div class="child-strength-tile-icon">${getChildVisualIconSvg(it.icon, 38)}</div>
-            <div class="child-strength-tile-label">${it.label}</div>
+          <div class="child-daily-life-row">
+            <span class="child-daily-life-emoji" style="background-color:${it.bg || '#E0F2FE'};">${it.emoji}</span>
+            <span class="child-daily-life-text">${it.label}</span>
           </div>
         `).join('')}
       </div>
@@ -1012,7 +1027,7 @@ function renderChildThreeStrengthsBoxHtml(school) {
 }
 
 // ==========================================
-// 子ども画面専用：学校キャンパスビジュアルバナー（明るく親しみやすい校舎イラスト＋右上ハートボタン）
+// 子ども画面専用：学校キャンパスビジュアルバナー（フラット単色・グラデーションなし）
 // ==========================================
 function renderChildCampusVisualBanner(school, height = '148px', options = {}) {
   if (!school) return '';
@@ -1022,15 +1037,14 @@ function renderChildCampusVisualBanner(school, height = '148px', options = {}) {
   const idStr = school.school_id || school.name || 'koko';
   let hash = 0;
   for (let i = 0; i < idStr.length; i++) hash = (hash * 31 + idStr.charCodeAt(i)) % 360;
-  const skyTop = hash % 2 === 0 ? '#7DD3FC' : '#93C5FD';
-  const skyBottom = '#E0F2FE';
+  const skyFlat = hash % 2 === 0 ? '#BAE6FD' : '#BFDBFE';
   const roofColor = hash % 3 === 0 ? '#64748B' : (hash % 3 === 1 ? '#475569' : '#3B82F6');
 
   return `
-    <div class="school-campus-visual-banner" style="height:${height}; position:relative; border-radius:18px; overflow:hidden; background:linear-gradient(180deg, ${skyTop} 0%, ${skyBottom} 72%, #DCFCE7 100%); box-shadow: inset 0 0 0 1px rgba(15,23,42,0.06);">
+    <div class="school-campus-visual-banner" style="height:${height}; position:relative; border-radius:18px; overflow:hidden; background-color:${skyFlat}; border: 1px solid #E2E8F0;">
       <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;" xmlns="http://www.w3.org/2000/svg">
         <!-- 雲 -->
-        <g fill="#FFFFFF" opacity="0.75">
+        <g fill="#FFFFFF" opacity="0.85">
           <ellipse cx="75" cy="36" rx="28" ry="11" />
           <ellipse cx="92" cy="33" rx="18" ry="9" />
           <ellipse cx="310" cy="28" rx="24" ry="9" />
@@ -1072,8 +1086,9 @@ function renderChildCampusVisualBanner(school, height = '148px', options = {}) {
         <circle cx="382" cy="145" r="26" fill="#15803D" />
       </svg>
       ${showFloatingHeart ? `
-        <button type="button" class="btn-floating-card-heart ${heartActive}" onclick="event.stopPropagation(); toggleSchoolFavorite('${school.school_id}', this); this.classList.toggle('active');" title="お気に入り" aria-label="いいね">
+        <button type="button" class="btn-floating-card-heart child-zukan-fav-pill ${heartActive}" onclick="event.stopPropagation(); toggleSchoolFavorite('${school.school_id}', this);" title="マイ学校図鑑についか" aria-label="気になる！">
           ${getHeartSvg(school.is_favorite)}
+          <span class="fav-pill-txt">${school.is_favorite ? '図鑑いり！' : '気になる！'}</span>
         </button>
       ` : ''}
     </div>
@@ -2086,21 +2101,124 @@ function filterSchoolList(filterType, btnEl) {
   renderSchoolSearchList(filterType);
 }
 
+function showChildRewardToast(message) {
+  const toast = document.getElementById('childRewardToast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  if (toast._hideTimer) clearTimeout(toast._hideTimer);
+  toast._hideTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2400);
+}
+
+function getSchoolZukanBadgeMeta(school) {
+  const name = (school && school.name) || '';
+  if (name.includes('広尾')) return { emoji: '🔬', bg: '#E0F2FE', shortName: '広尾学園' };
+  if (name.includes('渋谷教育')) return { emoji: '🌍', bg: '#FEF3C7', shortName: '渋渋' };
+  if (name.includes('芝浦')) return { emoji: '🤖', bg: '#EDE9FE', shortName: '芝浦工大' };
+  if (name.includes('開成')) return { emoji: '⚽', bg: '#DCFCE7', shortName: '開成' };
+  if (name.includes('麻布')) return { emoji: '🎉', bg: '#FCE7F3', shortName: '麻布' };
+  if (name.includes('桜蔭')) return { emoji: '📚', bg: '#FFE4E6', shortName: '桜蔭' };
+  if (name.includes('女子学院')) return { emoji: '🎵', bg: '#FEF3C7', shortName: '女子学院' };
+  if (name.includes('雙葉')) return { emoji: '🌸', bg: '#FCE7F3', shortName: '雙葉' };
+  const shortName = name.replace(/中学校$|中等教育学校$|学園中学校$/g, '').slice(0, 6) || '学校';
+  return { emoji: '🏫', bg: '#E0F2FE', shortName };
+}
+
+function renderChildSchoolZukan() {
+  const grid = document.getElementById('childZukanGrid');
+  if (!grid) return;
+
+  const TOTAL_SLOTS = 6;
+  const favSchools = SCHOOL_DATABASE.filter(s => s.is_favorite);
+  const count = favSchools.length;
+  const displayCount = Math.min(count, TOTAL_SLOTS);
+  const remaining = Math.max(0, TOTAL_SLOTS - count);
+
+  const countEl = document.getElementById('childZukanCountText');
+  const remainEl = document.getElementById('childZukanRemainingText');
+  const fillEl = document.getElementById('childZukanProgressFill');
+
+  if (countEl) countEl.textContent = `${count} / ${TOTAL_SLOTS} 校`;
+  if (remainEl) {
+    if (remaining === 0) {
+      remainEl.textContent = '🎉 コンプリート！';
+      remainEl.classList.add('completed');
+    } else {
+      remainEl.textContent = `あと ${remaining}校 あつめよう！`;
+      remainEl.classList.remove('completed');
+    }
+  }
+  if (fillEl) {
+    fillEl.style.width = `${Math.round((displayCount / TOTAL_SLOTS) * 100)}%`;
+  }
+
+  let html = '';
+  for (let i = 0; i < TOTAL_SLOTS; i++) {
+    const sch = favSchools[i];
+    if (sch) {
+      const badge = getSchoolZukanBadgeMeta(sch);
+      html += `
+        <button type="button" class="child-zukan-slot filled" onclick="openSchoolDetailScreen('${sch.school_id}')">
+          <span class="zukan-slot-num">No.${i + 1}</span>
+          <span class="zukan-slot-emoji" style="background-color:${badge.bg};">${badge.emoji}</span>
+          <span class="zukan-slot-name">${badge.shortName}</span>
+          <span class="zukan-slot-stamp">はっけん！</span>
+        </button>
+      `;
+    } else {
+      html += `
+        <button type="button" class="child-zukan-slot empty" onclick="switchAppView('search')">
+          <span class="zukan-slot-num">No.${i + 1}</span>
+          <span class="zukan-slot-question">？</span>
+          <span class="zukan-slot-empty-label">さがしにいこう</span>
+        </button>
+      `;
+    }
+  }
+  grid.innerHTML = html;
+}
+
 function toggleSchoolFavorite(schoolId, btnEl) {
   const school = SCHOOL_DATABASE.find(s => s.school_id === schoolId);
   if (school) {
     school.is_favorite = !school.is_favorite;
-    btnEl.innerHTML = getHeartSvg(school.is_favorite);
+    if (btnEl) {
+      if (btnEl.classList.contains('child-zukan-fav-pill')) {
+        btnEl.innerHTML = `${getHeartSvg(school.is_favorite)}<span class="fav-pill-txt">${school.is_favorite ? '図鑑いり！' : '気になる！'}</span>`;
+      } else {
+        btnEl.innerHTML = getHeartSvg(school.is_favorite);
+      }
+      if (school.is_favorite) {
+        btnEl.classList.add('active');
+      } else {
+        btnEl.classList.remove('active');
+      }
+    }
     if (school.is_favorite) {
-      btnEl.classList.add('active');
       recordFamilyFootprint('favorite_school', school.name, { school_id: school.school_id });
-    } else {
-      btnEl.classList.remove('active');
+      if (currentUserMode === 'child') {
+        const favCount = SCHOOL_DATABASE.filter(s => s.is_favorite).length;
+        const remain = Math.max(0, 6 - favCount);
+        showChildRewardToast(remain === 0 ? '🎉 マイ学校図鑑 コンプリート！' : `📖 マイ学校図鑑についか！（あと${remain}校）`);
+        if (typeof addFamilyClearNotice === 'function') {
+          addFamilyClearNotice({
+            noticeType: 'zukan_add',
+            actionType: 'favorite_school',
+            badgeIcon: '📖',
+            title: 'マイ図鑑についか！',
+            schoolId: school.school_id,
+            schoolName: school.name
+          });
+        }
+      }
     }
     // いいねフィルター表示中なら即時更新
     if (isFavoriteFilterActive) {
       renderSchoolSearchList();
     }
+    renderChildSchoolZukan();
     renderMypageFavorites();
     saveAppStateToLocalStorage();
   }
@@ -3501,7 +3619,23 @@ function toggleDetailFavFromTop(btnEl) {
   school.is_favorite = !school.is_favorite;
   if (school.is_favorite) {
     recordFamilyFootprint('favorite_school', school.name, { school_id: school.school_id });
+    if (currentUserMode === 'child') {
+      const favCount = SCHOOL_DATABASE.filter(s => s.is_favorite).length;
+      const remain = Math.max(0, 6 - favCount);
+      showChildRewardToast(remain === 0 ? '🎉 マイ学校図鑑 コンプリート！' : `📖 マイ学校図鑑についか！（あと${remain}校）`);
+      if (typeof addFamilyClearNotice === 'function') {
+        addFamilyClearNotice({
+          noticeType: 'zukan_add',
+          actionType: 'favorite_school',
+          badgeIcon: '📖',
+          title: 'マイ図鑑についか！',
+          schoolId: school.school_id,
+          schoolName: school.name
+        });
+      }
+    }
   }
+  renderChildSchoolZukan();
   saveAppStateToLocalStorage();
 
   // 上部ボタンの表示更新
@@ -4514,7 +4648,7 @@ function simulateChildLogin() {
 }
 
 // ==========================================
-// 6. 【子供モード】1問1画面 シュッとスライド進行（全6問＋結果画面）
+// 6. 【子供モード】1問1タップ・全5問 ゲーム感覚スライド進行
 // ==========================================
 const CHILD_SLIDE_TITLES = [
   "ニックネームとアイコン",
@@ -4524,7 +4658,7 @@ const CHILD_SLIDE_TITLES = [
   "ワクワクする授業",
   "学校にあったらうれしい場所",
   "先生や先輩とのこと",
-  "キミにぴったりの中学校 TOP 3"
+  "はっけんかんりょう！"
 ];
 
 function updateChildProgressIndicator(step) {
@@ -4535,24 +4669,20 @@ function updateChildProgressIndicator(step) {
 
   if (!stepText || !subTitle || !fillBar) return;
 
-  if (step === 0) {
-    stepText.textContent = "Koko* へようこそ";
-    subTitle.textContent = "じぶんの「すき」を見つけよう";
-    fillBar.style.width = "10%";
-  } else if (step >= 2 && step <= 7) {
-    const qNum = step - 1;
-    stepText.textContent = `質問 ${qNum} / 6`;
-    subTitle.textContent = CHILD_SLIDE_TITLES[step - 1];
-    fillBar.style.width = `${(qNum / 6) * 100}%`;
+  if (step >= 3 && step <= 7) {
+    const qNum = step - 2; // 1〜5
+    const remaining = 6 - qNum; // 5〜1
+    stepText.textContent = `あと ${remaining} もん！`;
+    subTitle.textContent = `全5もん中 ${qNum}もんめ`;
+    fillBar.style.width = `${Math.round((qNum / 5) * 100)}%`;
   } else {
-    stepText.textContent = "かんりょう！";
-    subTitle.textContent = CHILD_SLIDE_TITLES[7];
+    stepText.textContent = "🎉 はっけんかんりょう！";
+    subTitle.textContent = "ぜんぶ クリアしたよ！";
     fillBar.style.width = "100%";
   }
 }
 
 function returnFromChildFirstQuestion() {
-  saveChildFreeComments();
   if (document.body.classList.contains('onboarding-active') && !isChildConfigured()) {
     exitOnboardingMode();
     showWelcomeView();
@@ -4763,9 +4893,89 @@ function selectQuestionChoice(category, tag, btnEl) {
   saveAppStateToLocalStorage();
 }
 
+let childQuizAdvancing = false;
+
+// 5問の回答から自動的に興味ジャンル（最大3つ）を導出（既存マッチング・AI提案と完全連動）
+function deriveInterestsFromFiveAnswers() {
+  const prof = AppSchema.child_profile || {};
+  const picks = [];
+  const add = (id) => {
+    if (id && !picks.includes(id) && picks.length < 3) picks.push(id);
+  };
+
+  if (prof.study === 'study_hands_on' || prof.facility === 'facility_maker_lab') add('interest_science_space');
+  if (prof.study === 'study_inquiry_ict') add('interest_digital_tech');
+  if (prof.lifestyle === 'lifestyle_club_active' || prof.facility === 'facility_sports_arena') add('interest_sports_athletics');
+  if (prof.facility === 'facility_rich_library' || prof.study === 'study_lecture_expert') add('interest_reading_history');
+  if (prof.moment === 'moment_creation') add('interest_crafting_making');
+  if (prof.moment === 'moment_discovery') add('interest_puzzle_math');
+  if (prof.lifestyle === 'lifestyle_event_driven' || prof.lifestyle === 'lifestyle_relax_social' || prof.facility === 'facility_open_lounge') add('interest_social_events');
+  if (prof.moment === 'moment_collaboration') add('interest_social_events');
+
+  const fallback = ['interest_science_space', 'interest_crafting_making', 'interest_social_events'];
+  fallback.forEach(add);
+  AppSchema.child_profile.interests = picks;
+}
+
+// 1問1タップ自動進行（心地よいタップ弾みアニメーション → 0.3秒後に自動で次の質問へ）
+function selectChildQuickChoice(category, tag, nextStep, btnEl) {
+  if (childQuizAdvancing) return;
+  childQuizAdvancing = true;
+
+  if (!AppSchema.child_profile) AppSchema.child_profile = {};
+  AppSchema.child_profile[category] = tag;
+
+  if (btnEl && btnEl.parentElement) {
+    btnEl.parentElement.querySelectorAll('.moment-choice-btn').forEach(b => {
+      b.classList.remove('active', 'tap-bounce');
+    });
+    btnEl.classList.add('active', 'tap-bounce');
+  }
+
+  deriveInterestsFromFiveAnswers();
+  saveAppStateToLocalStorage();
+
+  setTimeout(() => {
+    childQuizAdvancing = false;
+    if (nextStep === 'result') {
+      finishChildQuestionsAndSlideToResult();
+    } else {
+      const currentEl = getChildSlideEl(childCurrentStep);
+      const nextEl = getChildSlideEl(nextStep);
+      performSlideTransition(currentEl, nextEl, 'next', () => {
+        updateChildProgressIndicator(nextStep);
+      });
+    }
+  }, 310);
+}
+
+// 単色フラット紙吹雪のごほうび演出
+function triggerChildConfettiBurst() {
+  const layer = document.getElementById('childConfettiLayer');
+  if (!layer) return;
+  layer.innerHTML = '';
+  const colors = ['#EC4899', '#F59E0B', '#3B82F6', '#10B981', '#8B5CF6', '#EF4444'];
+  for (let i = 0; i < 28; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'confetti-piece';
+    piece.style.left = `${(i * 3.6 + Math.random() * 4) % 98}%`;
+    piece.style.backgroundColor = colors[i % colors.length];
+    piece.style.animationDelay = `${(i % 7) * 0.08}s`;
+    piece.style.animationDuration = `${1.4 + (i % 4) * 0.25}s`;
+    if (i % 3 === 0) piece.style.borderRadius = '50%';
+    layer.appendChild(piece);
+  }
+  const stamp = document.getElementById('childClearStampBanner');
+  if (stamp) {
+    stamp.classList.remove('stamp-pop-in');
+    void stamp.offsetWidth;
+    stamp.classList.add('stamp-pop-in');
+  }
+}
+
 // 互換性のため残す
 function selectQuestionChoiceAndAdvance(category, tag, nextTarget, btnEl) {
-  selectQuestionChoice(category, tag, btnEl);
+  selectChildQuickChoice(category, tag, nextTarget, btnEl);
 }
 
 function saveChildFreeComments() {
@@ -4787,7 +4997,7 @@ function saveChildFreeComments() {
 }
 
 function finishChildQuestionsAndSlideToResult() {
-  saveChildFreeComments();
+  deriveInterestsFromFiveAnswers();
 
   // 回答完了フラグを立ててマイページ・localStorageに保存
   AppSchema.child_profile.is_completed = true;
@@ -4801,21 +5011,33 @@ function finishChildQuestionsAndSlideToResult() {
   renderMypageChildProfile();
   renderChildRegAvatarPicker();
 
+  // 親子画面のタイムラインに「ワーククリア！」のポジティブなクリア通知を自動送信
+  if (typeof addFamilyClearNotice === 'function') {
+    addFamilyClearNotice({
+      noticeType: 'work_clear',
+      actionType: 'work_clear',
+      badgeIcon: '🎉',
+      title: 'すきを見つけるワーク クリア！'
+    });
+  }
+
   const currentEl = getChildSlideEl(childCurrentStep);
   const nextEl = getChildSlideEl('result');
   performSlideTransition(currentEl, nextEl, 'next', () => {
     updateChildProgressIndicator(8);
+    triggerChildConfettiBurst();
   });
 }
 
-// マイページまたは結果画面から回答を編集する（登録をスキップしてすぐに質問1＝cSlide2から開始）
+// マイページまたはホームから「1問1タップ・全5問」を開始（cSlide3＝だい1もん からスタート）
 function startChildQuestionEdit() {
+  childQuizAdvancing = false;
   if (currentUserMode !== 'child') {
     switchUserMode('child');
   }
   switchAppView('child');
 
-  // スライドの表示リセット（質問1＝cSlide2へ）
+  // 全スライド非表示リセット
   for (let i = 0; i <= 7; i++) {
     const el = document.getElementById(`cSlide${i}`);
     if (el) {
@@ -4829,13 +5051,13 @@ function startChildQuestionEdit() {
     resEl.classList.remove('active');
   }
 
-  const firstSlide = document.getElementById('cSlide2');
+  const firstSlide = document.getElementById('cSlide3');
   if (firstSlide) {
     firstSlide.style.display = 'block';
     firstSlide.classList.add('active');
   }
-  childCurrentStep = 2;
-  updateChildProgressIndicator(2);
+  childCurrentStep = 3;
+  updateChildProgressIndicator(3);
 
   if (!AppSchema.child_profile || !AppSchema.child_profile.is_completed) {
     resetChildQuestionFormIfUncompleted();
@@ -4846,7 +5068,6 @@ function startChildQuestionEdit() {
   if (document.getElementById('cInputNickname')) {
     document.getElementById('cInputNickname').value = (AppSchema.child_name && AppSchema.child_name !== "お子さま") ? AppSchema.child_name : "";
   }
-  renderInterestSelectionGrid();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -5841,32 +6062,44 @@ function removePlannedEvent(planId) {
   renderReviewView();
 }
 
-// ウィザードのUI・選択肢のセットアップ（行く前・行った後で切り替え）
+let currentQuickReviewEvent = '文化祭・学園祭';
+let currentQuickReviewMoodLabel = 'さいこう！';
+let currentQuickReviewMoodEmoji = '🤩';
+
+function selectQuickReviewEvent(evType, btnEl) {
+  currentQuickReviewEvent = evType || '学校見学・説明会';
+  document.querySelectorAll('.quick-review-chip').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+}
+
+function selectQuickReviewMood(rating, label, emoji, btnEl) {
+  currentReviewRating = rating;
+  currentQuickReviewMoodLabel = label || 'さいこう！';
+  currentQuickReviewMoodEmoji = emoji || '🤩';
+  document.querySelectorAll('#quickReviewMoodGrid .quick-mood-btn').forEach(b => b.classList.remove('active', 'tap-bounce'));
+  if (btnEl) {
+    btnEl.classList.add('active', 'tap-bounce');
+  }
+}
+
+// 3秒ふりかえりUIのセットアップ（行く前・行った後で自動切り替え）
 function setupReviewWizardUI(mode, targetPlan = null) {
   currentReviewStep = 1;
-  updateReviewProgressIndicator(1);
+  currentReviewRating = 5;
+  currentQuickReviewMoodLabel = 'さいこう！';
+  currentQuickReviewMoodEmoji = '🤩';
+  currentQuickReviewEvent = (targetPlan && targetPlan.event_type) ? targetPlan.event_type : '文化祭・学園祭';
 
-  // ウィザードタイトルの設定
   const titleEl = document.getElementById('reviewWizardTargetTitle');
   if (titleEl) {
     if (mode === 'before') {
       titleEl.textContent = targetPlan
-        ? `【行く前】${targetPlan.school_name} への期待を記録しよう！`
-        : "【行く前】イベントへの期待を記録しよう！";
+        ? `【行く前】${targetPlan.school_name} のワクワク度`
+        : "【行く前】ワクワク度を 1タップできろく！";
     } else {
       titleEl.textContent = targetPlan
-        ? `【行った後】${targetPlan.school_name} の見学振り返り！`
-        : "【行った後】見学の振り返りを記録しよう！";
-    }
-  }
-
-  // スライド1：学校とイベントの設定
-  const title1 = document.getElementById('rSlideTitle1');
-  if (title1) {
-    if (mode === 'before') {
-      title1.textContent = "見学に行く学校とイベント";
-    } else {
-      title1.textContent = "見学に行った学校とイベント";
+        ? `【行った後】${targetPlan.school_name} は どうだった？`
+        : "【行った後】ワクワク度を 1タップできろく！";
     }
   }
 
@@ -5876,7 +6109,7 @@ function setupReviewWizardUI(mode, targetPlan = null) {
     SCHOOL_DATABASE.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.school_id;
-      opt.textContent = `${s.name} (${s.prefecture}・${s.station_name})`;
+      opt.textContent = s.name;
       if (targetPlan && targetPlan.school_id === s.school_id) {
         opt.selected = true;
       }
@@ -5884,163 +6117,37 @@ function setupReviewWizardUI(mode, targetPlan = null) {
     });
   }
 
-  if (targetPlan && targetPlan.event_type) {
-    const radio = document.querySelector(`input[name="reviewEventType"][value*="${targetPlan.event_type}"]`);
-    if (radio) radio.checked = true;
-  }
+  // イベントチップの選択同期
+  document.querySelectorAll('.quick-review-chip').forEach((b, idx) => {
+    const ev = b.getAttribute('data-event') || '';
+    const isMatch = targetPlan && targetPlan.event_type
+      ? ev.includes(targetPlan.event_type.slice(0, 2))
+      : idx === 0;
+    b.classList.toggle('active', isMatch);
+    if (isMatch) currentQuickReviewEvent = ev;
+  });
 
-  // スライド2：今の感情（設問＆選択肢）
-  const title2 = document.getElementById('rSlideTitle2');
-  const emotionContainer = document.getElementById('reviewEmotionChoiceContainer');
-  if (title2 && emotionContainer) {
-    if (mode === 'before') {
-      title2.textContent = "今の気持ちは？";
+  // 表情ボタンをデフォルト（さいこう！）にリセット
+  document.querySelectorAll('#quickReviewMoodGrid .quick-mood-btn').forEach((b, idx) => {
+    b.classList.toggle('active', idx === 0);
+    b.classList.remove('tap-bounce');
+  });
 
-      const beforeEmotions = [
-        { label: "かなり楽しみ" },
-        { label: "ちょっと楽しみ" },
-        { label: "ちょっと気になる" },
-        { label: "まだよくわからない" },
-        { label: "あまり興味ない" }
-      ];
-
-      emotionContainer.innerHTML = beforeEmotions.map((item, idx) => `
-        <label class="big-tile-checkbox review-tile">
-          <input type="radio" name="reviewEmotionChoice" value="${item.label}" ${idx === 0 ? 'checked' : ''} onchange="toggleCustomEmotionInput(false)">
-          <span class="tile-title">${item.label}</span>
-        </label>
-      `).join('') + `
-        <label class="big-tile-checkbox review-tile">
-          <input type="radio" name="reviewEmotionChoice" value="custom" onchange="toggleCustomEmotionInput(true)">
-          <span class="tile-title">じぶんの言葉で書く（自由記述）</span>
-        </label>
-        <div id="reviewCustomEmotionWrap" class="child-custom-input-box" style="display: none;">
-          <input type="text" id="reviewCustomEmotionInput" class="child-text-field" placeholder="例「食堂のごはんが楽しみ」「少し緊張する」など">
-        </div>
-      `;
-    } else {
-      title2.textContent = "実際に行ってみて、今はどう思う？";
-
-      const afterEmotions = [
-        { label: "もっといきたくなった！" },
-        { label: "いきたい気持ちが強くなった！" },
-        { label: "前とあまり変わらない" },
-        { label: "少し迷う" },
-        { label: "思っていたのと少し違った" }
-      ];
-
-      emotionContainer.innerHTML = afterEmotions.map((item, idx) => `
-        <label class="big-tile-checkbox review-tile">
-          <input type="radio" name="reviewEmotionChoice" value="${item.label}" ${idx === 0 ? 'checked' : ''} onchange="toggleCustomEmotionInput(false)">
-          <span class="tile-title">${item.label}</span>
-        </label>
-      `).join('') + `
-        <label class="big-tile-checkbox review-tile">
-          <input type="radio" name="reviewEmotionChoice" value="custom" onchange="toggleCustomEmotionInput(true)">
-          <span class="tile-title">じぶんの言葉で書く（自由記述）</span>
-        </label>
-        <div id="reviewCustomEmotionWrap" class="child-custom-input-box" style="display: none;">
-          <input type="text" id="reviewCustomEmotionInput" class="child-text-field" placeholder="例「先輩がカッコよかった」「通学が少し大変そう」など">
-        </div>
-      `;
-    }
-  }
-
-  // スライド3：見たいところ ➡️ 印象に残ったところ（設問＆選択肢）
-  const title3 = document.getElementById('rSlideTitle3');
-  const placeContainer = document.getElementById('reviewPlaceChoiceContainer');
-  if (title3 && placeContainer) {
-    if (mode === 'before') {
-      title3.textContent = "学校のどんなところを見てみたい？（気になるところ）";
-
-      const beforePlaces = [
-        { label: "図書室や自習室などのべんきょうスペース" },
-        { label: "理科室やパソコン室などのおもしろい実験設備" },
-        { label: "広い校庭・体育館などの運動設備" },
-        { label: "先輩たちの部活動や文化祭の出し物・展示" },
-        { label: "きれいなカフェテリア（食堂）や中庭" },
-        { label: "先生や先輩たちがどんな雰囲気か" }
-      ];
-
-      placeContainer.innerHTML = beforePlaces.map((item, idx) => `
-        <label class="big-tile-checkbox review-tile">
-          <input type="radio" name="reviewPlaceChoice" value="${item.label}" ${idx === 0 ? 'checked' : ''}>
-          <span class="tile-title">${item.label}</span>
-        </label>
-      `).join('');
-    } else {
-      title3.textContent = "実際に見たり体験して、どこが印象に残った？（心にのこったところ）";
-
-      const afterPlaces = [
-        { label: "本がたくさんある図書室や自習スペース" },
-        { label: "わくわくする理科実験室や専門教室" },
-        { label: "ひろびろとしたグラウンドや体育館" },
-        { label: "先輩たちの発表や展示・部活動の様子" },
-        { label: "明るくて楽しそうなカフェテリアや中庭" },
-        { label: "先生や先輩たちのやさしい対応や笑顔" }
-      ];
-
-      placeContainer.innerHTML = afterPlaces.map((item, idx) => `
-        <label class="big-tile-checkbox review-tile">
-          <input type="radio" name="reviewPlaceChoice" value="${item.label}" ${idx === 0 ? 'checked' : ''}>
-          <span class="tile-title">${item.label}</span>
-        </label>
-      `).join('');
-    }
-  }
-
-  // スライド4：星評価と自由記述メモ
-  const title4 = document.getElementById('rSlideTitle4');
   const ratingLabel = document.getElementById('reviewRatingFieldLabel');
-  const memoLabel = document.getElementById('reviewFreeMemoFieldLabel');
+  if (ratingLabel) {
+    ratingLabel.textContent = mode === 'before' ? "行く前のワクワク度は どれ？" : "行ってみて どうだった？";
+  }
+
   const memoInput = document.getElementById('reviewFreeMemoInput');
-  const submitBtn = document.getElementById('btnSubmitReviewWizard');
-
-  if (title4 && ratingLabel && memoLabel && memoInput && submitBtn) {
-    if (mode === 'before') {
-      title4.textContent = "行く前の期待度とひとことメモ";
-      ratingLabel.textContent = "行く前のワクワク度：";
-      memoLabel.textContent = "ひとことメモ（任意）：";
-      memoInput.placeholder = "例「ロボット部があるか見てみたい」「食堂の人気メニューを食べてみたい」など";
-      submitBtn.textContent = "✦ 期待を記録する";
-    } else {
-      title4.textContent = "この学校の「ここがいい！」度とひとことメモ";
-      ratingLabel.textContent = "この学校の「ここがいい！」度：";
-      memoLabel.textContent = "ひとことメモ（任意）：";
-      memoInput.placeholder = "例「先輩たちがとても優しく案内してくれた」「実験が思っていたより本格的だった」など";
-      submitBtn.textContent = "✦ 振り返りを保存する";
-    }
+  if (memoInput) {
     memoInput.value = '';
+    memoInput.placeholder = mode === 'before'
+      ? "れい：理科室を見てみたい！、文化祭がたのしみ！"
+      : "れい：実験がたのしかった！、先輩がやさしかった！";
   }
-
-  // スライド1を表示、他を非表示
-  for (let i = 1; i <= TOTAL_REVIEW_STEPS; i++) {
-    const slide = document.getElementById(`rSlide${i}`);
-    if (slide) {
-      if (i === 1) {
-        slide.style.display = 'block';
-        slide.classList.add('active');
-        slide.classList.remove('slide-out-left', 'slide-out-right', 'slide-in-left', 'slide-in-right');
-      } else {
-        slide.style.display = 'none';
-        slide.classList.remove('active', 'slide-out-left', 'slide-out-right', 'slide-in-left', 'slide-in-right');
-      }
-    }
-  }
-
-  setReviewRating(5);
 }
 
-        function toggleCustomEmotionInput(isCustom) {
-          const wrap = document.getElementById('reviewCustomEmotionWrap');
-          if (wrap) {
-            wrap.style.display = isCustom ? 'block' : 'none';
-            if (isCustom) {
-              const inp = document.getElementById('reviewCustomEmotionInput');
-              if (inp) inp.focus();
-            }
-          }
-        }
+        function toggleCustomEmotionInput(isCustom) {}
 
         // 記録画面の初期化（一覧画面を表示）
         function initReviewWizard() {
@@ -6048,73 +6155,25 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           renderReviewView();
         }
 
-        function updateReviewProgressIndicator(step) {
-          const textEl = document.getElementById('reviewStepCounterText');
-          if (textEl) {
-            textEl.textContent = `質問 ${step} / ${TOTAL_REVIEW_STEPS} 問`;
-          }
-          const barEl = document.getElementById('reviewProgressBarFill');
-          if (barEl) {
-            const pct = Math.round((step / TOTAL_REVIEW_STEPS) * 100);
-            barEl.style.width = `${pct}%`;
-          }
-        }
-
-        function nextReviewSlide(nextStep) {
-          if (isAnimating) return;
-          slideQuestionStep(`rSlide${currentReviewStep}`, `rSlide${nextStep}`, 'next', () => {
-            currentReviewStep = nextStep;
-            updateReviewProgressIndicator(nextStep);
-          });
-        }
-
-        function prevReviewSlide(prevStep) {
-          if (isAnimating) return;
-          slideQuestionStep(`rSlide${currentReviewStep}`, `rSlide${prevStep}`, 'prev', () => {
-            currentReviewStep = prevStep;
-            updateReviewProgressIndicator(prevStep);
-          });
-        }
+        function updateReviewProgressIndicator(step) {}
+        function nextReviewSlide(nextStep) {}
+        function prevReviewSlide(prevStep) {}
 
         function setReviewRating(rating) {
           currentReviewRating = rating;
-
-          const labelEl = document.getElementById('starRatingLabelText');
-          if (labelEl) labelEl.textContent = "";
-
-          document.querySelectorAll('#reviewStarRatingRow .star-btn').forEach(btn => {
-            const r = parseInt(btn.getAttribute('data-rating'), 10);
-            if (r <= rating) {
-              btn.classList.add('active');
-            } else {
-              btn.classList.remove('active');
-            }
-          });
         }
 
-        // 記録ウィザードの保存処理（行く前・行った後で分岐保存）
+        // 3秒ふりかえりの保存処理（行く前・行った後で分岐保存）
         function saveReviewWizardRecord() {
-          const schoolId = document.getElementById('reviewInputSchool').value;
+          const schoolSel = document.getElementById('reviewInputSchool');
+          const schoolId = schoolSel ? schoolSel.value : '';
           const school = SCHOOL_DATABASE.find(s => s.school_id === schoolId) || SCHOOL_DATABASE[0];
 
-          const eventTypeEl = document.querySelector('input[name="reviewEventType"]:checked');
-          const eventType = eventTypeEl ? eventTypeEl.value : "学校見学";
-
-          // 感情値の取得（自由記述含む）
-          const emotionRadio = document.querySelector('input[name="reviewEmotionChoice"]:checked');
-          let emotionVal = emotionRadio ? emotionRadio.value : "楽しみ";
-          if (emotionVal === 'custom') {
-            const customInp = (document.getElementById('reviewCustomEmotionInput')?.value || '').trim();
-            emotionVal = customInp || "じぶんの気持ち";
-          }
-
-          // 場所・ポイントの取得
-          const placeRadio = document.querySelector('input[name="reviewPlaceChoice"]:checked');
-          const placeVal = placeRadio ? placeRadio.value : "施設・設備";
-
-          // 自由記述メモ
-          const memo = (document.getElementById('reviewFreeMemoInput').value || "").trim();
-
+          const eventType = currentQuickReviewEvent || "学校見学";
+          const emotionVal = `${currentQuickReviewMoodEmoji} ${currentQuickReviewMoodLabel}`;
+          const placeVal = eventType;
+          const memoInput = document.getElementById('reviewFreeMemoInput');
+          const memo = memoInput ? memoInput.value.trim() : "";
           const currentDateStr = new Date().toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', weekday: 'short' });
 
           // A. 行く前（期待の記録）の場合
@@ -6124,14 +6183,12 @@ function setupReviewWizardUI(mode, targetPlan = null) {
               emotion: emotionVal,
               place: placeVal,
               rating: currentReviewRating,
-              memo: memo || `${eventType}が楽しみ！${placeVal}を見てみたい。`
+              memo: memo || `${emotionVal}（${eventType}）`
             };
 
             if (currentReviewPlanId) {
               const target = (AppSchema.visit_plans || []).find(p => p.plan_id === currentReviewPlanId);
-              if (target) {
-                target.before_record = beforeData;
-              }
+              if (target) target.before_record = beforeData;
             } else {
               if (!AppSchema.visit_plans) AppSchema.visit_plans = [];
               AppSchema.visit_plans.unshift({
@@ -6146,26 +6203,37 @@ function setupReviewWizardUI(mode, targetPlan = null) {
                 status: "before",
                 before_record: beforeData,
                 reviewed_at: null,
-                rating: null,
+                rating: currentReviewRating,
                 review_data: null
               });
             }
 
-            // 足跡を記録：「イベントの振り返りを入力した」（期待記録も含め記録）
-            recordFamilyFootprint('review_event', `${school.name}（${eventType}の期待メモ）`, {
+            recordFamilyFootprint('review_event', `${school.name}（${eventType}）`, {
               school_id: school.school_id,
               actor_override: 'child',
-              detail: `今の気持ち：「${emotionVal}」`
+              detail: `${emotionVal}${memo ? '・' + memo : ''}`
             });
+            if (typeof addFamilyClearNotice === 'function') {
+              addFamilyClearNotice({
+                noticeType: 'review_clear',
+                actionType: 'review_event',
+                badgeIcon: currentQuickReviewMoodEmoji,
+                title: '3秒ふりかえり きろく！',
+                schoolId: school.school_id,
+                schoolName: school.name,
+                moodText: emotionVal,
+                memoText: memo
+              });
+            }
             saveAppStateToLocalStorage();
-            alert(`「${school.name}」への期待を記録しました！\nイベントに参加した後は「✦ 行ってきた！振り返りを記録」から気持ちの変化を比べてみましょう。`);
+            showChildRewardToast(`✨ 「${school.name}」を きろくしたよ！`);
 
             closeReviewWizard();
             renderReviewView();
             return;
           }
 
-          // B. 行った後（見学の振り返り記録）の場合
+          // B. 行った後（3秒ふりかえり記録）の場合
           let beforeRecord = null;
           if (currentReviewPlanId) {
             const target = (AppSchema.visit_plans || []).find(p => p.plan_id === currentReviewPlanId);
@@ -6183,12 +6251,11 @@ function setupReviewWizardUI(mode, targetPlan = null) {
                 emotion: emotionVal,
                 place: placeVal,
                 rating: currentReviewRating,
-                memo: memo || `${eventType}に参加。${placeVal}が印象に残った！`,
+                memo: memo || `${emotionVal}（${eventType}）`,
                 before_record: beforeRecord
               };
             }
           } else {
-            // 新規登録
             if (!AppSchema.visit_plans) AppSchema.visit_plans = [];
             const newRev = {
               id: "rev_" + Date.now(),
@@ -6199,7 +6266,7 @@ function setupReviewWizardUI(mode, targetPlan = null) {
               emotion: emotionVal,
               place: placeVal,
               rating: currentReviewRating,
-              memo: memo || `${eventType}に参加。${placeVal}が印象に残った！`,
+              memo: memo || `${emotionVal}（${eventType}）`,
               before_record: null
             };
             AppSchema.visit_plans.unshift({
@@ -6219,23 +6286,28 @@ function setupReviewWizardUI(mode, targetPlan = null) {
             });
           }
 
-          // 足跡を記録：「イベントの振り返りを入力した」
           recordFamilyFootprint('review_event', `${school.name}（${eventType}）`, {
             school_id: school.school_id,
             actor_override: 'child',
-            detail: memo || `感想：「${emotionVal}」（${placeVal}）`
+            detail: `${emotionVal}${memo ? '・' + memo : ''}`
           });
+          if (typeof addFamilyClearNotice === 'function') {
+            addFamilyClearNotice({
+              noticeType: 'review_clear',
+              actionType: 'review_event',
+              badgeIcon: currentQuickReviewMoodEmoji,
+              title: '3秒ふりかえり きろく！',
+              schoolId: school.school_id,
+              schoolName: school.name,
+              moodText: emotionVal,
+              memoText: memo
+            });
+          }
 
           saveAppStateToLocalStorage();
+          showChildRewardToast(`🎉 「${school.name}」のふりかえりを きろくしたよ！`);
 
-          const comparisonMsg = beforeRecord
-            ? `\n行く前の気持ち「${beforeRecord.emotion}」と、行った後の気持ち「${emotionVal}」の変化を記録しました！`
-            : '';
-
-          alert(`「${school.name}」の見学振り返りを保存しました！${comparisonMsg}\n見学メモ一覧に追加されました。`);
-
-          // ウィザードを閉じて一覧画面を再描画
-          document.getElementById('reviewFreeMemoInput').value = '';
+          if (memoInput) memoInput.value = '';
           closeReviewWizard();
           renderReviewView();
         }
@@ -6679,6 +6751,7 @@ function setupReviewWizardUI(mode, targetPlan = null) {
         }
 
         function startChildOnboarding() {
+          childQuizAdvancing = false;
           document.body.classList.add('onboarding-active');
           currentUserMode = 'child';
           currentRole = 'child';
@@ -6692,12 +6765,12 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           const view = document.getElementById('roleChildView');
           if (view) view.classList.add('active');
 
-          // アカウント登録をスキップし、すぐに質問1（cSlide2：すきなこと選択）から開始
+          // アカウント登録をスキップし、すぐに1問1タップ・全5問の第1問（cSlide3）から開始
           for (let i = 0; i <= 7; i++) {
             const el = document.getElementById(`cSlide${i}`);
             if (el) {
-              el.style.display = (i === 2) ? 'block' : 'none';
-              el.classList.toggle('active', i === 2);
+              el.style.display = (i === 3) ? 'block' : 'none';
+              el.classList.toggle('active', i === 3);
             }
           }
           const resEl = document.getElementById('cSlideResult');
@@ -6706,11 +6779,10 @@ function setupReviewWizardUI(mode, targetPlan = null) {
             resEl.classList.remove('active');
           }
 
-          childCurrentStep = 2;
-          updateChildProgressIndicator(2);
+          childCurrentStep = 3;
+          updateChildProgressIndicator(3);
           resetChildQuestionFormIfUncompleted();
           renderChildRegAvatarPicker();
-          renderInterestSelectionGrid();
 
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -7004,6 +7076,7 @@ function setupReviewWizardUI(mode, targetPlan = null) {
             executeSchoolMatching();
             renderMypageProfileHeader();
             renderMypageFavorites();
+            renderChildSchoolZukan();
             renderParentConditionsSummary();
             renderMypageChildProfile();
             renderHomeRecommendedSchools();
@@ -7751,6 +7824,27 @@ function setupReviewWizardUI(mode, targetPlan = null) {
             const cInfo = getActorDisplayInfo('child');
             AppSchema.family_posts = [
               {
+                id: 'post_notice_sample_1',
+                isClearNotice: true,
+                noticeType: 'zukan_add',
+                noticeBadgeIcon: '📖',
+                noticeTitle: 'マイ図鑑についか！',
+                authorRole: 'child',
+                authorName: cInfo.name,
+                authorAvatar: cInfo.avatar,
+                date: todayStr,
+                actionType: 'favorite_school',
+                value: 1,
+                unit: '校',
+                schoolId: 'sch_hiroo',
+                targetName: '広尾学園中学校',
+                content: `${cInfo.name}さんが新しい学校「広尾学園中学校」を『マイ図鑑』についかしました！`,
+                createdAt: new Date(now - 1000 * 60 * 35).toISOString(),
+                likes: [],
+                reactions: {},
+                replies: []
+              },
+              {
                 id: 'post_sample_1',
                 authorRole: 'child',
                 authorName: cInfo.name,
@@ -8257,6 +8351,66 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           renderFamilyCumulativeStats();
         }
 
+        // 子どもが達成したアクションを、親子画面タイムラインへポジティブな「クリア通知カード」として自動共有
+        function addFamilyClearNotice(opts = {}) {
+          ensureInitialFamilyData();
+          const actType = opts.actionType || 'murmur';
+          // 子どもの足跡制限でOFFにしている行動は尊重して通知しない（ワーククリアは除く）
+          if (actType !== 'work_clear' && actType !== 'murmur' && !isChildFootprintActionAllowed(actType)) {
+            return;
+          }
+
+          const cInfo = getActorDisplayInfo('child');
+          const childName = cInfo.name || 'こども';
+          let bodyText = '';
+          if (opts.noticeType === 'zukan_add') {
+            bodyText = `${childName}さんが新しい学校「${opts.schoolName || ''}」を『マイ図鑑』についかしました！`;
+          } else if (opts.noticeType === 'work_clear') {
+            bodyText = `${childName}さんが「すきを見つけるワーク（全5もん）」をクリアしました！`;
+          } else if (opts.noticeType === 'review_clear') {
+            bodyText = `${childName}さんが「${opts.schoolName || ''}」の3秒ふりかえりをきろくしました！（${opts.moodText || ''}）${opts.memoText ? '「' + opts.memoText + '」' : ''}`;
+          } else {
+            bodyText = opts.bodyText || `${childName}さんが新しい発見をしました！`;
+          }
+
+          const noticePost = {
+            id: 'notice_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            isClearNotice: true,
+            noticeType: opts.noticeType || 'clear',
+            noticeBadgeIcon: opts.badgeIcon || '🎉',
+            noticeTitle: opts.title || 'クリア通知',
+            authorRole: 'child',
+            authorName: childName,
+            authorAvatar: cInfo.avatar,
+            date: getTodayIsoDateStr(0),
+            actionType: actType,
+            value: 1,
+            unit: '件',
+            schoolId: opts.schoolId || null,
+            targetName: opts.schoolName || '',
+            content: bodyText,
+            createdAt: new Date().toISOString(),
+            likes: [],
+            reactions: {},
+            replies: []
+          };
+
+          if (!Array.isArray(AppSchema.family_posts)) AppSchema.family_posts = [];
+          AppSchema.family_posts.unshift(noticePost);
+          lastPoppedPostId = noticePost.id;
+          saveAppStateToLocalStorage();
+          if (currentUserMode === 'family') {
+            renderFamilyTimeline();
+          }
+        }
+
+        // 保護者がクリア通知カードに対してワンタップでつぶやき・返信を送る
+        function sendQuickNoticeReply(postId, text, ev) {
+          if (ev) ev.stopPropagation();
+          submitFamilyReply(postId, text);
+          showChildRewardToast(`💬 「${text}」を送りました！`);
+        }
+
         function renderFamilyTimeline() {
           ensureInitialFamilyData();
           const container = document.getElementById('familyTimelineContainer');
@@ -8341,6 +8495,51 @@ function setupReviewWizardUI(mode, targetPlan = null) {
         </div>
       </div>
     ` : '';
+
+            // ★ ポジティブな「クリア通知カード」（ワーク完了・マイ図鑑追加・3秒ふりかえり）
+            if (post.isClearNotice) {
+              const badgeIcon = post.noticeBadgeIcon || '🎉';
+              const noticeTitle = post.noticeTitle || 'クリア通知';
+              return `
+      <div class="family-clear-notice-card ${popClass}">
+        <div class="clear-notice-top-row">
+          <span class="clear-notice-badge">${escapeFamilyHtml(badgeIcon)} ${escapeFamilyHtml(noticeTitle)}</span>
+          <span class="clear-notice-time">${formatFamilyTimestamp(post.createdAt)}</span>
+        </div>
+
+        <div class="clear-notice-body-row">
+          <div class="clear-notice-avatar">${escapeFamilyHtml(displayAvatar)}</div>
+          <div class="clear-notice-message">${escapeFamilyHtml(post.content)}</div>
+        </div>
+
+        ${post.schoolId && post.targetName ? `
+          <button type="button" class="clear-notice-school-link" onclick="openSchoolDetailScreen('${post.schoolId}')">
+            🏫 ${escapeFamilyHtml(post.targetName)} をみる ↗
+          </button>
+        ` : ''}
+
+        <!-- ワンタップでリアクション・つぶやきを返せるボタン -->
+        <div class="clear-notice-quick-actions">
+          <button type="button" class="btn-notice-quick-react ${isLikedByMe ? 'liked' : ''}" onclick="toggleFamilyPostLike('${post.id}')">
+            <span>${isLikedByMe ? '♥' : '♡'}</span>
+            <span>いいね！${likeCount > 0 ? ` (${likeCount})` : ''}</span>
+          </button>
+          <button type="button" class="btn-notice-quick-reply" onclick="sendQuickNoticeReply('${post.id}', 'どんなところが気になったの？', event)">
+            💬 どんなところが気になったの？
+          </button>
+          <button type="button" class="btn-notice-quick-reply" onclick="sendQuickNoticeReply('${post.id}', 'すごいね！今度いっしょに見てみよう😊', event)">
+            ✨ すごいね！
+          </button>
+          <button type="button" class="btn-notice-quick-custom ${isReplyOpen ? 'active' : ''}" onclick="toggleFamilyReplyBox('${post.id}')">
+            ✎ 返信を書く
+          </button>
+        </div>
+
+        ${repliesHtml}
+        ${replyBoxHtml}
+      </div>
+    `;
+            }
 
             return `
       <div class="family-chat-row ${isMine ? 'chat-row-mine' : 'chat-row-partner'} ${popClass}">

@@ -163,8 +163,26 @@
             </div>
             <button type="button" class="btn-child-find-like-pill" onclick="startChildQuestionEdit()">
               <span class="star-icon-gold">★</span>
-              <span>じぶんの「すき」を見つける</span>
+              <span>じぶんの「すき」を見つける（全5もん）</span>
             </button>
+          </div>
+
+          <!-- マイ学校図鑑（コレクション機能：全6枠の探検マップ） -->
+          <div class="child-zukan-section" id="childZukanSection">
+            <div class="child-zukan-header">
+              <div class="child-zukan-title-group">
+                <span class="child-zukan-badge">📖 マイ学校図鑑</span>
+                <span class="child-zukan-remaining-pill" id="childZukanRemainingText">あと 6校 あつめよう！</span>
+              </div>
+              <span class="child-zukan-count-text" id="childZukanCountText">0 / 6</span>
+            </div>
+            <div class="child-zukan-progress-rail">
+              <div class="child-zukan-progress-fill" id="childZukanProgressFill" style="width: 0%;"></div>
+            </div>
+            <p class="child-zukan-hint">気になる学校の ♥ を押すと、図鑑にたまっていくよ！</p>
+            <div class="child-zukan-grid" id="childZukanGrid">
+              <!-- JavaScriptで全6枠を動的生成 -->
+            </div>
           </div>
 
           <!-- セクション1：おすすめの学校（大きく見やすいカード） -->
@@ -1129,327 +1147,217 @@
            2. 子供画面（1画面1問 シュッとスライド進行）
            ======================================================== -->
       <section id="roleChildView" class="role-view">
-        <!-- 子供プログレスインジケーター（「質問 1 / 6」） -->
-        <div class="wizard-progress-card">
+        <!-- 子供プログレスインジケーター（「あと〇もん！」ゲーム感覚ゲージ） -->
+        <div class="wizard-progress-card child-game-progress-card">
           <div class="wizard-progress-text">
-            <span id="childProgressStepText">質問 1 / 6</span>
-            <span id="childProgressSubTitle">すきなことを見つけよう</span>
+            <span id="childProgressStepText" class="child-remaining-badge">あと 5 もん！</span>
+            <span id="childProgressSubTitle" class="child-progress-sub">1タップで えらんでね</span>
           </div>
-          <div class="progress-bar-rail">
-            <div class="progress-bar-active" id="childProgressBarFill" style="width: 16.7%;"></div>
+          <div class="progress-bar-rail child-game-rail">
+            <div class="progress-bar-active child-game-fill" id="childProgressBarFill" style="width: 20%;"></div>
           </div>
         </div>
 
-        <!-- スライド質問コンテナ（シュッとアニメーションする子供ステージ） -->
+        <!-- スライド質問コンテナ（1問1タップ・全5問） -->
         <div class="wizard-viewport" id="childWizardViewport">
 
-          <!-- 子供・オンボーディング：Koko* はじめましてカード -->
-          <div id="cSlide0" class="question-slide">
-            <div class="card-surface single-focus-card koko-welcome-card">
-              <div class="koko-welcome-logo-wrap">
-                <img src="assets/images/koko_logo.png" alt="Koko ✦" class="koko-hero-logo-img">
-              </div>
-              <h2 class="welcome-heading">はじめまして Koko* です</h2>
-              <div class="welcome-illustration-box">
-                <div class="welcome-school-art">
-                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--koko-blue-main)"
-                    stroke-width="2">
-                    <path d="M3 21h18" />
-                    <path d="M5 21V7l7-4 7 4v14" />
-                    <path d="M9 10h1" />
-                    <path d="M14 10h1" />
-                    <path d="M9 14h1" />
-                    <path d="M14 14h1" />
-                  </svg>
-                </div>
-              </div>
-              <div class="slide-actions-bar center" style="margin-top: 24px;">
-                <button type="button" class="btn-solid-child pill-btn large-pill" onclick="nextChildSlide(2)">
-                  はじめる
+          <!-- 子ども・質問1（内部ID cSlide3）：楽しさの瞬間 -->
+          <div id="cSlide3" class="question-slide active">
+            <div class="card-surface single-focus-card child-tap-quiz-card">
+              <div class="child-quiz-q-badge">だい 1 もん</div>
+              <h2 class="slide-question-title text-child child-quiz-big-title">どんなときに「一番たのしい！」と感じる？</h2>
+
+              <div class="enjoyment-moment-grid child-tap-cards-grid" id="momentOptionsGrid">
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="moment_creation"
+                  onclick="selectChildQuickChoice('moment', 'moment_creation', 4, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FEF3C7;">💡</span>
+                  <span class="moment-desc child-tap-label">新しいアイデアを 思いついたとき</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="moment_discovery"
+                  onclick="selectChildQuickChoice('moment', 'moment_discovery', 4, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#E0F2FE;">🔍</span>
+                  <span class="moment-desc child-tap-label">理由やしくみが わかって「なるほど！」と思ったとき</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="moment_collaboration"
+                  onclick="selectChildQuickChoice('moment', 'moment_collaboration', 4, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#DCFCE7;">🤝</span>
+                  <span class="moment-desc child-tap-label">友だちと 力を合わせて できたとき</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="moment_mastery"
+                  onclick="selectChildQuickChoice('moment', 'moment_mastery', 4, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FFE4E6;">🔥</span>
+                  <span class="moment-desc child-tap-label">練習して できなかったことが できたとき</span>
                 </button>
               </div>
-            </div>
-          </div>
 
-          <!-- 子供・質問1（内部ID cSlide2）：すきなことを見つける10項目（最大3つ） -->
-          <div id="cSlide2" class="question-slide active">
-            <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 1 / 6</span>
-              <h2 class="slide-question-title text-child">すきなこと・ワクワクすることはどれ？（3つまで）</h2>
-              <div class="selection-counter" id="interestSelectCounter">えらんだ数: 0 / 3</div>
-
-              <div class="slide-input-wrap">
-                <div class="child-interests-grid" id="childInterestsGrid">
-                  <!-- JavaScriptで動的生成 -->
-                </div>
-              </div>
-
-              <div class="slide-sub-input-wrap" style="margin-top: 20px;">
-                <label for="childFreeComment_step1" class="child-sublabel"
-                  style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  ほかにもすきなことがあったら教えてね（かきたい人だけ）
-                </label>
-                <textarea id="childFreeComment_step1" class="child-textarea" rows="2"
-                  placeholder="（れい）レゴブロックでお城を作ること、電車の本を読むこと"></textarea>
-              </div>
-
-              <div class="slide-actions-bar between">
-                <button type="button" class="btn-outline-child" onclick="returnFromChildFirstQuestion()">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" id="btnChildStep1Next" onclick="nextChildSlide(3)">
-                  つぎへ ▶
-                </button>
+              <div class="child-quiz-footer-nav">
+                <button type="button" class="btn-child-quiz-back" onclick="returnFromChildFirstQuestion()">← まえにもどる</button>
               </div>
             </div>
           </div>
 
-          <!-- 子供・質問2（内部ID cSlide3）：楽しさの瞬間（4択＋自由記述） -->
-          <div id="cSlide3" class="question-slide">
-            <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 2 / 6</span>
-              <h2 class="slide-question-title text-child">どんなときに「一番たのしい！」と感じる？</h2>
-
-              <div class="slide-input-wrap">
-                <div class="enjoyment-moment-grid" id="momentOptionsGrid">
-                  <button type="button" class="moment-choice-btn" data-tag="moment_creation"
-                    onclick="selectQuestionChoice('moment', 'moment_creation', this)">
-                    <span class="moment-tag">A</span>
-                    <span class="moment-desc">💡 新しいアイデアを 思いついたとき</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="moment_discovery"
-                    onclick="selectQuestionChoice('moment', 'moment_discovery', this)">
-                    <span class="moment-tag">B</span>
-                    <span class="moment-desc">🔍 理由やしくみが わかって「なるほど！」と思ったとき</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="moment_collaboration"
-                    onclick="selectQuestionChoice('moment', 'moment_collaboration', this)">
-                    <span class="moment-tag">C</span>
-                    <span class="moment-desc">🤝 友だちと 力を合わせて できたとき</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="moment_mastery"
-                    onclick="selectQuestionChoice('moment', 'moment_mastery', this)">
-                    <span class="moment-tag">D</span>
-                    <span class="moment-desc">🔥 練習して できなかったことが できたとき</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="slide-sub-input-wrap" style="margin-top: 20px;">
-                <label for="childFreeComment_q1" class="child-sublabel"
-                  style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  じゆうメモ（かきたい人だけ）
-                </label>
-                <textarea id="childFreeComment_q1" class="child-textarea" rows="2"
-                  placeholder="（れい）じぶんで考えたゲームを友だちとあそんだとき！"></textarea>
-              </div>
-
-              <div class="slide-actions-bar between">
-                <button type="button" class="btn-outline-child" onclick="prevChildSlide(2)">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" onclick="nextChildSlide(4)">つぎへ ▶</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 子供・質問3（内部ID cSlide4）：放課後の過ごし方（4択＋自由記述） -->
+          <!-- 子ども・質問2（内部ID cSlide4）：休み時間や放課後 -->
           <div id="cSlide4" class="question-slide">
-            <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 3 / 6</span>
-              <h2 class="slide-question-title text-child">中学校の休み時間や放課後は、どうすごしたい？</h2>
+            <div class="card-surface single-focus-card child-tap-quiz-card">
+              <div class="child-quiz-q-badge">だい 2 もん</div>
+              <h2 class="slide-question-title text-child child-quiz-big-title">中学校の休み時間や放課後は、どうすごしたい？</h2>
 
-              <div class="slide-input-wrap">
-                <div class="enjoyment-moment-grid" id="lifestyleOptionsGrid">
-                  <button type="button" class="moment-choice-btn" data-tag="lifestyle_club_active"
-                    onclick="selectQuestionChoice('lifestyle', 'lifestyle_club_active', this)">
-                    <span class="moment-tag">A</span>
-                    <span class="moment-desc">⚽ 部活で 思いっきり 体を動かしたい</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="lifestyle_relax_social"
-                    onclick="selectQuestionChoice('lifestyle', 'lifestyle_relax_social', this)">
-                    <span class="moment-tag">B</span>
-                    <span class="moment-desc">💬 友だちと おしゃべりして のんびりしたい</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="lifestyle_individual_focus"
-                    onclick="selectQuestionChoice('lifestyle', 'lifestyle_individual_focus', this)">
-                    <span class="moment-tag">C</span>
-                    <span class="moment-desc">📚 図書館や教室で すきなことに 集中したい</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="lifestyle_event_driven"
-                    onclick="selectQuestionChoice('lifestyle', 'lifestyle_event_driven', this)">
-                    <span class="moment-tag">D</span>
-                    <span class="moment-desc">🎉 文化祭や行事の準備を みんなでやりたい</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="slide-sub-input-wrap" style="margin-top: 20px;">
-                <label for="childFreeComment_q2" class="child-sublabel"
-                  style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  じゆうメモ（かきたい人だけ）
-                </label>
-                <textarea id="childFreeComment_q2" class="child-textarea" rows="2"
-                  placeholder="（れい）放課後に理科室で友だちと実験したい！"></textarea>
-              </div>
-
-              <div class="slide-actions-bar between">
-                <button type="button" class="btn-outline-child" onclick="prevChildSlide(3)">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" onclick="nextChildSlide(5)">つぎへ ▶</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 子供・質問4（内部ID cSlide5）：授業スタイル（4択＋自由記述） -->
-          <div id="cSlide5" class="question-slide">
-            <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 4 / 6</span>
-              <h2 class="slide-question-title text-child">どんな授業（じゅぎょう）が一番ワクワクしそう？</h2>
-
-              <div class="slide-input-wrap">
-                <div class="enjoyment-moment-grid" id="studyOptionsGrid">
-                  <button type="button" class="moment-choice-btn" data-tag="study_lecture_expert"
-                    onclick="selectQuestionChoice('study', 'study_lecture_expert', this)">
-                    <span class="moment-tag">A</span>
-                    <span class="moment-desc">📖 知らないことを どんどん学べる 授業</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="study_inquiry_ict"
-                    onclick="selectQuestionChoice('study', 'study_inquiry_ict', this)">
-                    <span class="moment-tag">B</span>
-                    <span class="moment-desc">💻 パソコンやタブレットを 使って調べる 授業</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="study_hands_on"
-                    onclick="selectQuestionChoice('study', 'study_hands_on', this)">
-                    <span class="moment-tag">C</span>
-                    <span class="moment-desc">🧪 実験や観察など 実際に手を動かす 授業</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="study_discussion_group"
-                    onclick="selectQuestionChoice('study', 'study_discussion_group', this)">
-                    <span class="moment-tag">D</span>
-                    <span class="moment-desc">🗣️ みんなで意見を出し合って 考える 授業</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="slide-sub-input-wrap" style="margin-top: 20px;">
-                <label for="childFreeComment_q3" class="child-sublabel"
-                  style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  じゆうメモ（かきたい人だけ）
-                </label>
-                <textarea id="childFreeComment_q3" class="child-textarea" rows="2"
-                  placeholder="（れい）外に出てみんなでいろいろなことを調べたい！"></textarea>
-              </div>
-
-              <div class="slide-actions-bar between">
-                <button type="button" class="btn-outline-child" onclick="prevChildSlide(4)">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" onclick="nextChildSlide(6)">つぎへ ▶</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 子供・質問5（内部ID cSlide6）：学校の設備・お気に入りの場所（4択＋自由記述） -->
-          <div id="cSlide6" class="question-slide">
-            <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 5 / 6</span>
-              <h2 class="slide-question-title text-child">学校の中に、こんな場所があったらうれしい？</h2>
-
-              <div class="slide-input-wrap">
-                <div class="enjoyment-moment-grid" id="facilityOptionsGrid">
-                  <button type="button" class="moment-choice-btn" data-tag="facility_rich_library"
-                    onclick="selectQuestionChoice('facility', 'facility_rich_library', this)">
-                    <span class="moment-tag">A</span>
-                    <span class="moment-desc">📕 本がたくさんある 広くてきれいな 図書館</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="facility_maker_lab"
-                    onclick="selectQuestionChoice('facility', 'facility_maker_lab', this)">
-                    <span class="moment-tag">B</span>
-                    <span class="moment-desc">🔬 実験道具やパソコンが そろった 特別な教室</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="facility_sports_arena"
-                    onclick="selectQuestionChoice('facility', 'facility_sports_arena', this)">
-                    <span class="moment-tag">C</span>
-                    <span class="moment-desc">🏃 広いグラウンドや きれいな 体育館</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="facility_open_lounge"
-                    onclick="selectQuestionChoice('facility', 'facility_open_lounge', this)">
-                    <span class="moment-tag">D</span>
-                    <span class="moment-desc">🌳 友だちと語り合える 芝生や 中庭</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="slide-sub-input-wrap" style="margin-top: 20px;">
-                <label for="childFreeComment_q4" class="child-sublabel"
-                  style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  じゆうメモ（かきたい人だけ）
-                </label>
-                <textarea id="childFreeComment_q4" class="child-textarea" rows="2"
-                  placeholder="（れい）ひみつ基地みたいな読書スペースがあったらいいな！"></textarea>
-              </div>
-
-              <div class="slide-actions-bar between">
-                <button type="button" class="btn-outline-child" onclick="prevChildSlide(5)">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" onclick="nextChildSlide(7)">つぎへ ▶</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 子供・質問6（内部ID cSlide7）：先生や先輩との関係（4択＋自由記述）＆完了 -->
-          <div id="cSlide7" class="question-slide">
-            <div class="card-surface single-focus-card">
-              <span class="badge-child">質問 6 / 6</span>
-              <h2 class="slide-question-title text-child">どんな先生や先輩がいる学校だと安心できる？</h2>
-
-              <div class="slide-input-wrap">
-                <div class="enjoyment-moment-grid" id="relationOptionsGrid">
-                  <button type="button" class="moment-choice-btn" data-tag="relation_supportive_care"
-                    onclick="selectQuestionChoice('relation', 'relation_supportive_care', this)">
-                    <span class="moment-tag">A</span>
-                    <span class="moment-desc">✏️ 困ったときに 勉強をていねいに 教えてくれる</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="relation_autonomous_trust"
-                    onclick="selectQuestionChoice('relation', 'relation_autonomous_trust', this)">
-                    <span class="moment-tag">B</span>
-                    <span class="moment-desc">🚀 「やってみたい！」を 応援して 見守ってくれる</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="relation_passion_peer"
-                    onclick="selectQuestionChoice('relation', 'relation_passion_peer', this)">
-                    <span class="moment-tag">C</span>
-                    <span class="moment-desc">😄 趣味や好きなことの話を 楽しくできる</span>
-                  </button>
-                  <button type="button" class="moment-choice-btn" data-tag="relation_disciplined_order"
-                    onclick="selectQuestionChoice('relation', 'relation_disciplined_order', this)">
-                    <span class="moment-tag">D</span>
-                    <span class="moment-desc">✨ ルールやマナーを しっかり教えてくれる</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="slide-sub-input-wrap" style="margin-top: 20px;">
-                <label for="childFreeComment_q5" class="child-sublabel"
-                  style="display:block; font-size:14px; font-weight:700; color:var(--color-child-text); margin-bottom:8px;">
-                  じゆうメモ（かきたい人だけ）
-                </label>
-                <textarea id="childFreeComment_q5" class="child-textarea" rows="2"
-                  placeholder="（れい）いっしょに考えてくれるやさしい先生がいい！"></textarea>
-              </div>
-
-              <div class="slide-actions-bar between">
-                <button type="button" class="btn-outline-child" onclick="prevChildSlide(6)">← まえにもどる</button>
-                <button type="button" class="btn-solid-child" onclick="finishChildQuestionsAndSlideToResult()">
-                  けっかを みる！
+              <div class="enjoyment-moment-grid child-tap-cards-grid" id="lifestyleOptionsGrid">
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="lifestyle_club_active"
+                  onclick="selectChildQuickChoice('lifestyle', 'lifestyle_club_active', 5, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#DCFCE7;">⚽</span>
+                  <span class="moment-desc child-tap-label">部活で 思いっきり 体を動かしたい</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="lifestyle_relax_social"
+                  onclick="selectChildQuickChoice('lifestyle', 'lifestyle_relax_social', 5, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FCE7F3;">💬</span>
+                  <span class="moment-desc child-tap-label">友だちと おしゃべりして のんびりしたい</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="lifestyle_individual_focus"
+                  onclick="selectChildQuickChoice('lifestyle', 'lifestyle_individual_focus', 5, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#E0F2FE;">📚</span>
+                  <span class="moment-desc child-tap-label">図書館や教室で すきなことに 集中したい</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="lifestyle_event_driven"
+                  onclick="selectChildQuickChoice('lifestyle', 'lifestyle_event_driven', 5, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FEF3C7;">🎉</span>
+                  <span class="moment-desc child-tap-label">文化祭や行事の準備を みんなでやりたい</span>
                 </button>
               </div>
+
+              <div class="child-quiz-footer-nav">
+                <button type="button" class="btn-child-quiz-back" onclick="prevChildSlide(3)">← まえにもどる</button>
+              </div>
             </div>
           </div>
 
-          <!-- 子供・結果：学校マッチング（上位3校）＋診断後のニックネーム・アイコン設定 -->
-          <div id="cSlideResult" class="question-slide">
-            <div class="card-surface single-focus-card">
-              <div class="result-header-status-bar">
-                <span class="badge-child">マッチングけっか</span>
-                <span class="saved-data-pill">✓ マイページに保存済み</span>
+          <!-- 子ども・質問3（内部ID cSlide5）：授業スタイル -->
+          <div id="cSlide5" class="question-slide">
+            <div class="card-surface single-focus-card child-tap-quiz-card">
+              <div class="child-quiz-q-badge">だい 3 もん</div>
+              <h2 class="slide-question-title text-child child-quiz-big-title">どんな授業が一番ワクワクしそう？</h2>
+
+              <div class="enjoyment-moment-grid child-tap-cards-grid" id="studyOptionsGrid">
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="study_lecture_expert"
+                  onclick="selectChildQuickChoice('study', 'study_lecture_expert', 6, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#E0F2FE;">📖</span>
+                  <span class="moment-desc child-tap-label">知らないことを どんどん学べる 授業</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="study_inquiry_ict"
+                  onclick="selectChildQuickChoice('study', 'study_inquiry_ict', 6, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#EDE9FE;">💻</span>
+                  <span class="moment-desc child-tap-label">パソコンやタブレットを 使って調べる 授業</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="study_hands_on"
+                  onclick="selectChildQuickChoice('study', 'study_hands_on', 6, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FCE7F3;">🧪</span>
+                  <span class="moment-desc child-tap-label">実験や観察など 実際に手を動かす 授業</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="study_discussion_group"
+                  onclick="selectChildQuickChoice('study', 'study_discussion_group', 6, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FEF3C7;">🗣️</span>
+                  <span class="moment-desc child-tap-label">みんなで意見を出し合って 考える 授業</span>
+                </button>
               </div>
-              <h2 class="slide-question-title text-child">キミにぴったりの中学校 TOP 3</h2>
+
+              <div class="child-quiz-footer-nav">
+                <button type="button" class="btn-child-quiz-back" onclick="prevChildSlide(4)">← まえにもどる</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子ども・質問4（内部ID cSlide6）：学校の好きな場所 -->
+          <div id="cSlide6" class="question-slide">
+            <div class="card-surface single-focus-card child-tap-quiz-card">
+              <div class="child-quiz-q-badge">だい 4 もん</div>
+              <h2 class="slide-question-title text-child child-quiz-big-title">学校の中に、こんな場所があったらうれしい？</h2>
+
+              <div class="enjoyment-moment-grid child-tap-cards-grid" id="facilityOptionsGrid">
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="facility_rich_library"
+                  onclick="selectChildQuickChoice('facility', 'facility_rich_library', 7, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FFE4E6;">📕</span>
+                  <span class="moment-desc child-tap-label">本がたくさんある 広くてきれいな 図書館</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="facility_maker_lab"
+                  onclick="selectChildQuickChoice('facility', 'facility_maker_lab', 7, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#E0F2FE;">🔬</span>
+                  <span class="moment-desc child-tap-label">実験道具やパソコンが そろった 特別な教室</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="facility_sports_arena"
+                  onclick="selectChildQuickChoice('facility', 'facility_sports_arena', 7, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FEF3C7;">🏃</span>
+                  <span class="moment-desc child-tap-label">広いグラウンドや きれいな 体育館</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="facility_open_lounge"
+                  onclick="selectChildQuickChoice('facility', 'facility_open_lounge', 7, this)">
+                  <span class="child-tap-emoji-box" style="background-color:#DCFCE7;">🌳</span>
+                  <span class="moment-desc child-tap-label">友だちと語り合える 芝生や 中庭</span>
+                </button>
+              </div>
+
+              <div class="child-quiz-footer-nav">
+                <button type="button" class="btn-child-quiz-back" onclick="prevChildSlide(5)">← まえにもどる</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子ども・質問5（内部ID cSlide7）：先生や先輩（最後の1問） -->
+          <div id="cSlide7" class="question-slide">
+            <div class="card-surface single-focus-card child-tap-quiz-card">
+              <div class="child-quiz-q-badge final-q">さいごの 1 もん！</div>
+              <h2 class="slide-question-title text-child child-quiz-big-title">どんな先生や先輩がいる学校だと安心できる？</h2>
+
+              <div class="enjoyment-moment-grid child-tap-cards-grid" id="relationOptionsGrid">
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="relation_supportive_care"
+                  onclick="selectChildQuickChoice('relation', 'relation_supportive_care', 'result', this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FEF3C7;">✏️</span>
+                  <span class="moment-desc child-tap-label">困ったときに 勉強をていねいに 教えてくれる</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="relation_autonomous_trust"
+                  onclick="selectChildQuickChoice('relation', 'relation_autonomous_trust', 'result', this)">
+                  <span class="child-tap-emoji-box" style="background-color:#E0F2FE;">🚀</span>
+                  <span class="moment-desc child-tap-label">「やってみたい！」を 応援して 見守ってくれる</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="relation_passion_peer"
+                  onclick="selectChildQuickChoice('relation', 'relation_passion_peer', 'result', this)">
+                  <span class="child-tap-emoji-box" style="background-color:#FCE7F3;">😄</span>
+                  <span class="moment-desc child-tap-label">趣味や好きなことの話を 楽しくできる</span>
+                </button>
+                <button type="button" class="moment-choice-btn child-tap-choice-card" data-tag="relation_disciplined_order"
+                  onclick="selectChildQuickChoice('relation', 'relation_disciplined_order', 'result', this)">
+                  <span class="child-tap-emoji-box" style="background-color:#DCFCE7;">✨</span>
+                  <span class="moment-desc child-tap-label">ルールやマナーを しっかり教えてくれる</span>
+                </button>
+              </div>
+
+              <div class="child-quiz-footer-nav">
+                <button type="button" class="btn-child-quiz-back" onclick="prevChildSlide(6)">← まえにもどる</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子供・結果：「はっけんかんりょう！」演出 ＋ ぴったりの学校 TOP 3 ＋ ニックネーム設定 -->
+          <div id="cSlideResult" class="question-slide">
+            <div class="card-surface single-focus-card child-result-celebration-card" style="position: relative; overflow: hidden;">
+              <!-- 単色フラット紙吹雪レイヤー -->
+              <div id="childConfettiLayer" class="child-confetti-layer" aria-hidden="true"></div>
+
+              <!-- はっけんかんりょう！スタンプバナー -->
+              <div class="child-clear-stamp-banner" id="childClearStampBanner">
+                <div class="child-clear-stamp-circle">
+                  <span class="clear-stamp-icon">🎉</span>
+                  <span class="clear-stamp-text">CLEAR!</span>
+                </div>
+                <div class="child-clear-stamp-copy">
+                  <h2 class="child-clear-main-title">はっけんかんりょう！</h2>
+                  <p class="child-clear-sub-text">ぜんぶ こたえられたね！すごいよ！</p>
+                </div>
+              </div>
+
+              <h3 class="slide-question-title text-child" style="margin-top: 16px;">キミにぴったりの中学校 TOP 3</h3>
 
               <!-- その子に合っているポイントをどどんと表示するバナー -->
-              <div id="childMatchingFitBanner" style="margin-bottom: 24px;"></div>
+              <div id="childMatchingFitBanner" style="margin-bottom: 20px;"></div>
 
               <div class="recommended-schools-grid" id="childRecommendedList"></div>
 
@@ -1481,7 +1389,7 @@
 
               <div class="slide-actions-bar between" style="margin-top: 20px;">
                 <button type="button" class="btn-outline-child" onclick="startChildQuestionEdit()">
-                  ✎ 質問をやり直す
+                  ✎ もういちどやる
                 </button>
                 <button type="button" class="btn-solid-child" onclick="finishChildRegistrationAndGoHome()">
                   ホームにもどる
@@ -1643,150 +1551,84 @@
         </div>
 
         <!-- ==========================================
-             C. 見学記録ウィザード本体（1問1画面・全4問）
-             質問中はこれだけが画面全体に表示される
+             C. 子ども用「3秒ふりかえり」（表情アイコン1タップ＋任意メモ）
              ========================================== -->
-        <div id="reviewWizardCard" class="card-surface review-wizard-card" style="display: none;">
-          <!-- 上部ヘッダー：タイトル ＆ 右上の「何問/何問中」進捗表示 -->
-          <div class="review-wizard-header">
+        <div id="reviewWizardCard" class="card-surface review-wizard-card quick-review-card" style="display: none;">
+          <div class="review-wizard-header" style="margin-bottom: 14px;">
             <div class="wizard-title-block">
               <button type="button" class="btn-close-wizard-top" onclick="closeReviewWizard()" title="一覧にもどる">
-                &lt; 記録一覧にもどる
+                ← まえにもどる
               </button>
-              <h3 class="review-wizard-main-title" id="reviewWizardTargetTitle">【行く前】イベントへの期待を記録しよう！</h3>
-            </div>
-            <!-- 右上の「何問/何問中」表示 -->
-            <div class="wizard-step-counter-box">
-              <span class="step-counter-label">進捗</span>
-              <span class="step-counter-numbers" id="reviewStepCounterText">質問 1 / 4 問</span>
+              <span class="quick-review-pill">⚡ 3秒ふりかえり</span>
+              <h3 class="review-wizard-main-title" id="reviewWizardTargetTitle">ワクワク度を 1タップで きろく！</h3>
             </div>
           </div>
 
-          <!-- プログレスバー（進行状況） -->
-          <div class="progress-bar-rail" style="margin-bottom: 20px;">
-            <div class="progress-bar-active" id="reviewProgressBarFill" style="width: 25%;"></div>
-          </div>
+          <div class="quick-review-body">
+            <!-- どの学校？ -->
+            <div class="quick-review-field">
+              <label for="reviewInputSchool" class="quick-review-label">🏫 どの学校？</label>
+              <select id="reviewInputSchool" class="select-field child-select">
+                <!-- JavaScriptで動的設定 -->
+              </select>
+            </div>
 
-          <!-- 1画面1問のスライドビューポート -->
-          <div class="wizard-viewport" id="reviewWizardViewport">
+            <!-- いつ？・なんのイベント？ -->
+            <div class="quick-review-chips-row">
+              <button type="button" class="quick-review-chip active" data-event="文化祭・学園祭"
+                onclick="selectQuickReviewEvent('文化祭・学園祭', this)">🎉 文化祭</button>
+              <button type="button" class="quick-review-chip" data-event="学校見学・説明会"
+                onclick="selectQuickReviewEvent('学校見学・説明会', this)">🏫 学校見学</button>
+              <button type="button" class="quick-review-chip" data-event="部活動・クラブ体験"
+                onclick="selectQuickReviewEvent('部活動・クラブ体験', this)">⚽ クラブ体験</button>
+            </div>
 
-            <!-- 記録問1：学校とイベント -->
-            <div id="rSlide1" class="question-slide active">
-              <div class="review-single-question-card">
-                <span class="badge-phase" id="rSlideBadge1">質問 1 / 4</span>
-                <h4 class="slide-question-title text-child" id="rSlideTitle1">見学に行く学校とイベント</h4>
-
-                <div class="slide-input-wrap">
-                  <label for="reviewInputSchool" class="form-label text-child">学校名：</label>
-                  <select id="reviewInputSchool" class="select-field child-select">
-                    <!-- 学校一覧（JavaScriptで動的設定） -->
-                  </select>
-                </div>
-
-                <div class="slide-input-wrap">
-                  <label class="form-label text-child">イベントの種類：</label>
-                  <div class="r-choice-list" id="reviewEventChoiceList">
-                    <label class="big-tile-checkbox review-tile">
-                      <input type="radio" name="reviewEventType" value="文化祭・学園祭" checked>
-                      <span class="tile-title">文化祭・学園祭</span>
-                      <span class="tile-sub">生徒の活気や展示を体験</span>
-                    </label>
-                    <label class="big-tile-checkbox review-tile">
-                      <input type="radio" name="reviewEventType" value="学校説明会">
-                      <span class="tile-title">学校説明会</span>
-                      <span class="tile-sub">教育方針や進路の説明</span>
-                    </label>
-                    <label class="big-tile-checkbox review-tile">
-                      <input type="radio" name="reviewEventType" value="オープンキャンパス">
-                      <span class="tile-title">オープンキャンパス</span>
-                      <span class="tile-sub">施設見学や体験授業</span>
-                    </label>
-                    <label class="big-tile-checkbox review-tile">
-                      <input type="radio" name="reviewEventType" value="部活動・クラブ体験">
-                      <span class="tile-title">部活動・クラブ体験</span>
-                      <span class="tile-sub">先輩たちとの実際の交流</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar">
-                  <button type="button" class="btn-solid-child" onclick="nextReviewSlide(2)">つぎへ ▶</button>
-                </div>
+            <!-- 5段階の表情アイコン（1タップで選択） -->
+            <div class="quick-review-mood-section">
+              <p class="quick-review-mood-heading" id="reviewRatingFieldLabel">今のワクワク度は どれ？</p>
+              <div class="quick-review-mood-grid" id="quickReviewMoodGrid">
+                <button type="button" class="quick-mood-btn active" data-rating="5" data-label="さいこう！" data-emoji="🤩"
+                  onclick="selectQuickReviewMood(5, 'さいこう！', '🤩', this)">
+                  <span class="quick-mood-emoji">🤩</span>
+                  <span class="quick-mood-text">さいこう！</span>
+                </button>
+                <button type="button" class="quick-mood-btn" data-rating="4" data-label="たのしい！" data-emoji="😄"
+                  onclick="selectQuickReviewMood(4, 'たのしい！', '😄', this)">
+                  <span class="quick-mood-emoji">😄</span>
+                  <span class="quick-mood-text">たのしい！</span>
+                </button>
+                <button type="button" class="quick-mood-btn" data-rating="3" data-label="ふつう" data-emoji="🙂"
+                  onclick="selectQuickReviewMood(3, 'ふつう', '🙂', this)">
+                  <span class="quick-mood-emoji">🙂</span>
+                  <span class="quick-mood-text">ふつう</span>
+                </button>
+                <button type="button" class="quick-mood-btn" data-rating="2" data-label="うーん" data-emoji="🤔"
+                  onclick="selectQuickReviewMood(2, 'うーん', '🤔', this)">
+                  <span class="quick-mood-emoji">🤔</span>
+                  <span class="quick-mood-text">うーん</span>
+                </button>
+                <button type="button" class="quick-mood-btn" data-rating="1" data-label="あわないかも" data-emoji="😣"
+                  onclick="selectQuickReviewMood(1, 'あわないかも', '😣', this)">
+                  <span class="quick-mood-emoji">😣</span>
+                  <span class="quick-mood-text">あわないかも</span>
+                </button>
               </div>
             </div>
 
-            <!-- 記録問2：今の感情（行く前「今の気持ちは？」 vs 行った後「実際に行ってみて、今はどう思う？」） -->
-            <div id="rSlide2" class="question-slide">
-              <div class="review-single-question-card">
-                <span class="badge-phase" id="rSlideBadge2">質問 2 / 4</span>
-                <h4 class="slide-question-title text-child" id="rSlideTitle2">今の気持ちは？</h4>
-
-                <div class="r-choice-list" id="reviewEmotionChoiceContainer">
-                  <!-- JavaScriptで動的生成（行く前／行った後で切り替え） -->
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline-child" onclick="prevReviewSlide(1)">← まえにもどる</button>
-                  <button type="button" class="btn-solid-child" onclick="nextReviewSlide(3)">つぎへ ▶</button>
-                </div>
-              </div>
+            <!-- 任意でひとことメモ -->
+            <div class="quick-review-field" style="margin-top: 14px;">
+              <label for="reviewFreeMemoInput" class="quick-review-label" id="reviewFreeMemoFieldLabel">
+                ✏️ ひとことメモ（かきたい人だけ）
+              </label>
+              <input type="text" id="reviewFreeMemoInput" class="input-field quick-review-memo-input"
+                placeholder="れい：理科室がひろかった！、先輩がやさしかった！">
             </div>
 
-            <!-- 記録問3：見たいところ ➡️ 印象に残ったところ -->
-            <div id="rSlide3" class="question-slide">
-              <div class="review-single-question-card">
-                <span class="badge-phase" id="rSlideBadge3">質問 3 / 4</span>
-                <h4 class="slide-question-title text-child" id="rSlideTitle3">学校のどんなところを見てみたい？</h4>
-
-                <div class="r-choice-list" id="reviewPlaceChoiceContainer">
-                  <!-- JavaScriptで動的生成（行く前／行った後で切り替え） -->
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline-child" onclick="prevReviewSlide(2)">← まえにもどる</button>
-                  <button type="button" class="btn-solid-child" onclick="nextReviewSlide(4)">つぎへ ▶</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 記録問4：星評価 ＆ 自由記述（任意） -->
-            <div id="rSlide4" class="question-slide">
-              <div class="review-single-question-card">
-                <span class="badge-phase" id="rSlideBadge4">質問 4 / 4（最終）</span>
-                <h4 class="slide-question-title text-child" id="rSlideTitle4">期待度とひとことメモ</h4>
-
-                <div class="slide-input-wrap">
-                  <label class="form-label text-child" id="reviewRatingFieldLabel">行く前のワクワク度：</label>
-                  <div class="review-star-rating-row" id="reviewStarRatingRow">
-                    <button type="button" class="star-btn active" data-rating="1"
-                      onclick="setReviewRating(1)">★</button>
-                    <button type="button" class="star-btn active" data-rating="2"
-                      onclick="setReviewRating(2)">★</button>
-                    <button type="button" class="star-btn active" data-rating="3"
-                      onclick="setReviewRating(3)">★</button>
-                    <button type="button" class="star-btn active" data-rating="4"
-                      onclick="setReviewRating(4)">★</button>
-                    <button type="button" class="star-btn active" data-rating="5"
-                      onclick="setReviewRating(5)">★</button>
-                  </div>
-                </div>
-
-                <div class="slide-input-wrap">
-                  <label for="reviewFreeMemoInput" class="form-label text-child" id="reviewFreeMemoFieldLabel">
-                    じゆうメモ（かきたい人だけ）：
-                  </label>
-                  <textarea id="reviewFreeMemoInput" class="child-textarea" rows="3"
-                    placeholder="例「ロボット部があるか見てみたい」「食堂のメニューを食べてみたい」など"></textarea>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline-child" onclick="prevReviewSlide(3)">← まえにもどる</button>
-                  <button type="button" class="btn-solid-child" id="btnSubmitReviewWizard"
-                    onclick="saveReviewWizardRecord()">✦ 期待を記録する</button>
-                </div>
-              </div>
-            </div>
-
+            <!-- 1タップ保存ボタン -->
+            <button type="button" class="btn-quick-review-save" id="btnSubmitReviewWizard"
+              onclick="saveReviewWizardRecord()">
+              ✨ これで きろくする！
+            </button>
           </div>
         </div>
       </section>
@@ -2042,6 +1884,9 @@
         <span class="b-nav-label">マイページ</span>
       </button>
     </nav>
+
+    <!-- 子ども向けごほうびミニトースト -->
+    <div id="childRewardToast" class="child-reward-toast" aria-live="polite"></div>
 
     <!-- フッター -->
     <footer class="app-global-footer">

@@ -5179,7 +5179,7 @@ body.onboarding-active .school-detail-popup-overlay {
   position: relative;
   width: 100%;
   height: 140px;
-  background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+  background-color: #F1F5F9;
   border-radius: 12px;
   border: 2px dashed #94A3B8;
   overflow: hidden;
@@ -6943,14 +6943,14 @@ body.welcome-active .app-container {
 
 /* 子ども画面選択時のみ上部ピルバーの「子ども画面」をピンク強調 */
 body.child-mode-active .user-mode-switcher-bar #btnModeChild.active {
-  background: linear-gradient(135deg, #EC4899 0%, #F43F5E 100%) !important;
+  background: #EC4899 !important;
   color: #FFFFFF !important;
   border-color: #EC4899 !important;
 }
 
 /* 子どもホーム：イラスト付きヒーローカード */
 .child-visual-hero-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FEF3C7 100%);
+  background-color: #FEF9C3;
   border-radius: 26px;
   padding: 16px 16px 20px;
   margin-bottom: 24px;
@@ -7071,7 +7071,7 @@ body.child-mode-active .user-mode-switcher-bar #btnModeChild.active {
 }
 
 .child-rank-pill {
-  background: linear-gradient(135deg, #EC4899 0%, #F43F5E 100%);
+  background-color: #EC4899;
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 800;
@@ -7290,7 +7290,7 @@ body.child-mode-active .user-mode-switcher-bar #btnModeChild.active {
 }
 
 .child-ai-advisor-card {
-  background: linear-gradient(180deg, #F3E8FF 0%, #EDE9FE 100%);
+  background-color: #F3E8FF;
   border-radius: 26px;
   padding: 20px 16px;
   box-shadow: 0 6px 20px rgba(139, 92, 246, 0.1);
@@ -7655,12 +7655,12 @@ body.child-mode-active .school-detail-screen-header .btn-screen-fav-top.active s
 }
 
 .family-who-choice-card.who-child {
-  background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+  background-color: #FEF3C7;
   border-color: #FBBF24;
 }
 
 .family-who-choice-card.who-parent {
-  background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%);
+  background-color: #DBEAFE;
   border-color: #60A5FA;
 }
 
@@ -9196,6 +9196,756 @@ body.child-mode-active .global-header .user-mode-switcher-bar #btnModeChild.acti
 .btn-test-menu-reset:hover {
   background-color: #FEF2F2;
 }
+
+/* ========================================================
+   ゲーム感覚アップデート4種（完全フラット単色・グラデーションなし）
+   ======================================================== */
+
+/* 1. 子ども画面：「1問1タップ・全5問」ワーク＆紙吹雪・スタンプ演出 */
+.child-game-progress-card {
+  background-color: #FFFFFF;
+  border: 2px solid #FDE68A;
+  border-radius: 18px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.child-remaining-badge {
+  display: inline-block;
+  background-color: #EC4899;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.child-progress-sub {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.child-game-rail {
+  height: 12px;
+  background-color: #FEF3C7;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.child-game-fill {
+  background-color: #F59E0B !important;
+  border-radius: 999px;
+  transition: width 0.28s ease;
+}
+
+.child-tap-quiz-card {
+  padding: 22px 16px 18px !important;
+  border: 2px solid #E2E8F0 !important;
+  border-radius: 24px !important;
+  background-color: #FFFFFF !important;
+}
+
+.child-quiz-q-badge {
+  display: inline-block;
+  background-color: #E0F2FE;
+  color: #0369A1;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.child-quiz-q-badge.final-q {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.child-quiz-big-title {
+  font-size: 20px !important;
+  line-height: 1.45 !important;
+  font-weight: 900 !important;
+  color: #1E2440 !important;
+  margin: 0 0 18px !important;
+}
+
+.child-tap-cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px !important;
+}
+
+#roleChildView .child-tap-choice-card {
+  min-height: 68px;
+  padding: 12px 14px;
+  border: 2px solid #E2E8F0;
+  border-radius: 18px;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+#roleChildView .child-tap-choice-card:hover {
+  border-color: #EC4899;
+  background-color: #FFF5F8;
+}
+
+#roleChildView .child-tap-choice-card.active {
+  border-color: #EC4899;
+  background-color: #FCE7F3;
+}
+
+.child-tap-emoji-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.child-tap-label {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: #1E2440 !important;
+  line-height: 1.4 !important;
+}
+
+@keyframes childTapBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.95); }
+  75% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+.tap-bounce {
+  animation: childTapBounce 0.28s ease;
+}
+
+.child-quiz-footer-nav {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.btn-child-quiz-back {
+  background-color: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+}
+
+/* 「はっけんかんりょう！」紙吹雪＆スタンプ演出（単色フラット） */
+.child-confetti-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 180px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+@keyframes confettiFallFlat {
+  0% {
+    transform: translateY(-16px) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(170px) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  animation: confettiFallFlat 1.8s ease-out forwards;
+}
+
+.child-clear-stamp-banner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background-color: #FEF3C7;
+  border: 2.5px solid #F59E0B;
+  border-radius: 20px;
+  padding: 14px 16px;
+}
+
+@keyframes stampPopIn {
+  0% { transform: scale(0.75); opacity: 0; }
+  65% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.stamp-pop-in {
+  animation: stampPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.child-clear-stamp-circle {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background-color: #EC4899;
+  color: #FFFFFF;
+  border: 3px solid #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transform: rotate(-8deg);
+}
+
+.clear-stamp-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.clear-stamp-text {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.child-clear-main-title {
+  font-size: 21px;
+  font-weight: 900;
+  color: #1E2440;
+  margin: 0 0 2px;
+}
+
+.child-clear-sub-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #92400E;
+  margin: 0;
+}
+
+/* 2. 視覚アイコン中心の学校カード（3つの生活フレーズ＆気になる！ピル） */
+.child-daily-life-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.child-daily-life-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+
+.child-daily-life-emoji {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.child-daily-life-text {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1E2440;
+  line-height: 1.35;
+}
+
+.btn-floating-card-heart.child-zukan-fav-pill {
+  width: auto !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  gap: 5px !important;
+  background-color: #FFFFFF !important;
+  border: 2px solid #F472B6 !important;
+  color: #DB2777 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+.btn-floating-card-heart.child-zukan-fav-pill.active {
+  background-color: #EC4899 !important;
+  border-color: #EC4899 !important;
+  color: #FFFFFF !important;
+}
+
+.btn-floating-card-heart.child-zukan-fav-pill.active svg {
+  fill: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+.fav-pill-txt {
+  line-height: 1;
+}
+
+/* 2-B. 「3秒ふりかえり」1画面・表情アイコン1タップUI */
+.quick-review-card {
+  background-color: #FFFFFF !important;
+  border: 2px solid #FDE68A !important;
+  border-radius: 22px !important;
+  padding: 18px 16px !important;
+}
+
+.quick-review-pill {
+  display: inline-block;
+  background-color: #FEF3C7;
+  color: #B45309;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin: 8px 0 6px;
+}
+
+.quick-review-field {
+  margin-bottom: 12px;
+}
+
+.quick-review-label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1E2440;
+  margin-bottom: 6px;
+}
+
+.quick-review-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.quick-review-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+  background-color: #F8FAFC;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+}
+
+.quick-review-chip.active {
+  background-color: #1E2440;
+  border-color: #1E2440;
+  color: #FFFFFF;
+}
+
+.quick-review-mood-section {
+  background-color: #FFFBEB;
+  border: 1.5px solid #FDE68A;
+  border-radius: 18px;
+  padding: 14px 12px;
+}
+
+.quick-review-mood-heading {
+  font-size: 15px;
+  font-weight: 900;
+  color: #1E2440;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.quick-review-mood-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.quick-mood-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  border: 2px solid #E2E8F0;
+  background-color: #FFFFFF;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.quick-mood-btn.active {
+  border-color: #EC4899;
+  background-color: #FCE7F3;
+}
+
+.quick-mood-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.quick-mood-text {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #1E2440;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.quick-review-memo-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.btn-quick-review-save {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 999px;
+  background-color: #EC4899;
+  color: #FFFFFF;
+  font-family: var(--font-child);
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn-quick-review-save:hover {
+  background-color: #DB2777;
+}
+
+/* 3. 子ども画面：「マイ学校図鑑（コレクション機能）」全6枠ボード */
+.child-zukan-section {
+  background-color: #FFFFFF;
+  border: 2px solid #BAE6FD;
+  border-radius: 22px;
+  padding: 16px 14px;
+  margin-bottom: 22px;
+}
+
+.child-zukan-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.child-zukan-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.child-zukan-badge {
+  font-size: 16px;
+  font-weight: 900;
+  color: #1E2440;
+}
+
+.child-zukan-remaining-pill {
+  display: inline-block;
+  background-color: #FEF3C7;
+  color: #B45309;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.child-zukan-remaining-pill.completed {
+  background-color: #DCFCE7;
+  color: #15803D;
+}
+
+.child-zukan-count-text {
+  font-size: 13px;
+  font-weight: 900;
+  color: #0284C7;
+  white-space: nowrap;
+}
+
+.child-zukan-progress-rail {
+  height: 10px;
+  background-color: #E0F2FE;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.child-zukan-progress-fill {
+  height: 100%;
+  background-color: #0EA5E9;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.child-zukan-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748B;
+  margin: 0 0 12px;
+}
+
+.child-zukan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.child-zukan-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 104px;
+  padding: 10px 6px 8px;
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: var(--font-child);
+  transition: transform 0.12s ease;
+}
+
+.child-zukan-slot:active {
+  transform: scale(0.96);
+}
+
+.child-zukan-slot.filled {
+  background-color: #F0F9FF;
+  border: 2px solid #38BDF8;
+}
+
+.child-zukan-slot.empty {
+  background-color: #F8FAFC;
+  border: 2px dashed #CBD5E1;
+}
+
+.zukan-slot-num {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #94A3B8;
+}
+
+.zukan-slot-emoji {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-top: 6px;
+}
+
+.zukan-slot-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1E2440;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.zukan-slot-stamp {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  background-color: #EC4899;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.zukan-slot-question {
+  font-size: 26px;
+  font-weight: 900;
+  color: #CBD5E1;
+  line-height: 1;
+  margin-top: 8px;
+}
+
+.zukan-slot-empty-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94A3B8;
+}
+
+/* 4. 親子画面：クリア通知カード＆ワンタップリアクション・返信ボタン */
+.family-clear-notice-card {
+  background-color: #FFFBEB;
+  border: 2px solid #FDE68A;
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clear-notice-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clear-notice-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #F59E0B;
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.clear-notice-time {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94A3B8;
+}
+
+.clear-notice-body-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clear-notice-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 2px solid #FCD34D;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.clear-notice-message {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1E2440;
+  line-height: 1.5;
+}
+
+.clear-notice-school-link {
+  align-self: flex-start;
+  background-color: #FFFFFF;
+  border: 1.5px solid #FCD34D;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1E2440;
+  cursor: pointer;
+}
+
+.clear-notice-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #FDE68A;
+}
+
+.btn-notice-quick-react,
+.btn-notice-quick-reply,
+.btn-notice-quick-custom {
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  background-color: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  color: #334155;
+}
+
+.btn-notice-quick-react.liked {
+  background-color: #FFE4E6;
+  border-color: #FB7185;
+  color: #E11D48;
+}
+
+.btn-notice-quick-reply {
+  border-color: #BAE6FD;
+  background-color: #F0F9FF;
+  color: #0369A1;
+}
+
+.btn-notice-quick-reply:hover {
+  background-color: #E0F2FE;
+}
+
+.btn-notice-quick-custom.active {
+  background-color: #1E2440;
+  border-color: #1E2440;
+  color: #FFFFFF;
+}
+
+/* 子ども向けごほうびミニトースト（画面下部固定・フラット単色） */
+.child-reward-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%) translateY(16px);
+  background-color: #1E2440;
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 800;
+  padding: 10px 18px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  white-space: nowrap;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.child-reward-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 
 
 
