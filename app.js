@@ -3164,17 +3164,6 @@ function generateChildSchoolDetailHtml(school) {
       </div>
     </section>
 
-    <!-- 先輩・先生からのメッセージ（大きな文字で読みやすく） -->
-    <section class="child-detail-easy-section">
-      <h3 class="child-clean-section-title" style="margin-bottom: 12px;">🏫 学校からのメッセージ</h3>
-      <div class="child-friendly-message-card">
-        <div class="child-friendly-msg-icon">😊</div>
-        <p class="child-friendly-msg-text">
-          ${school.child_summary || 'キミの「すき」や「やってみたい！」を全力で応援する学校だよ！ぜひ一度あそびに来てね！'}
-        </p>
-      </div>
-    </section>
-
     <!-- 見学・イベント情報（大きなボタンで予約メモ） -->
     <section class="child-detail-easy-section">
       <h3 class="child-clean-section-title" style="margin-bottom: 12px;">📅 学校を見にいってみよう！</h3>
