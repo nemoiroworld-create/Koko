@@ -9946,6 +9946,518 @@ body.child-mode-active .global-header .user-mode-switcher-bar #btnModeChild.acti
   transform: translateX(-50%) translateY(0);
 }
 
+/* ========================================================
+   共有「マイ学校図鑑」＆ 温かみのあるオフホワイト・完全フラットUI
+   ======================================================== */
+body,
+.app-container {
+  background-color: #FAF8F5 !important;
+}
+
+/* 子どもホーム：共有「マイ学校図鑑」へのショートカットバナー */
+.child-zukan-shortcut-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background-color: #FFFFFF;
+  border: 2px solid #38BDF8;
+  border-radius: 20px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-child);
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.child-zukan-shortcut-card:hover {
+  background-color: #F0F9FF;
+}
+
+.child-zukan-shortcut-card:active {
+  transform: scale(0.98);
+}
+
+.child-zukan-shortcut-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.child-zukan-shortcut-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background-color: #E0F2FE;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.child-zukan-shortcut-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: #1E2440;
+  line-height: 1.3;
+}
+
+.child-zukan-shortcut-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0284C7;
+  margin-top: 2px;
+}
+
+.child-zukan-shortcut-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.child-zukan-shortcut-count {
+  background-color: #FEF3C7;
+  color: #B45309;
+  font-size: 12.5px;
+  font-weight: 900;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.child-zukan-shortcut-arrow {
+  font-size: 12px;
+  color: #0284C7;
+}
+
+/* ========================================================
+   親子画面メイン：共有「マイ学校図鑑」（2列×3行・全6枠）
+   ======================================================== */
+.family-zukan-home {
+  padding-bottom: 16px;
+}
+
+.family-zukan-hero-header {
+  background-color: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  border-radius: 22px;
+  padding: 16px 16px 14px;
+  margin-bottom: 16px;
+}
+
+.family-zukan-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.family-zukan-main-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: #1E2440;
+  margin: 0;
+}
+
+.family-zukan-found-badge {
+  display: inline-block;
+  background-color: #EC4899;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 900;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.family-zukan-progress-rail {
+  height: 10px;
+  background-color: #F1F5F9;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.family-zukan-progress-fill {
+  height: 100%;
+  background-color: #F59E0B;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.family-zukan-type-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #FEF3C7;
+  border: 1.5px solid #FCD34D;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.zukan-type-icon {
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.zukan-type-text {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #92400E;
+  line-height: 1.4;
+}
+
+/* 2列×3行（全6枠）グリッド */
+.family-zukan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.fz-card {
+  border-radius: 20px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 210px;
+  box-sizing: border-box;
+  font-family: var(--font-child);
+}
+
+/* テーマ別 単色フラット配色（青＝探究・実験、緑＝文化・創作、オレンジ＝スポーツ・行事） */
+.fz-card.filled.theme-blue {
+  background-color: #EFF6FF;
+  border: 2px solid #3B82F6;
+}
+
+.fz-card.filled.theme-green {
+  background-color: #ECFDF5;
+  border: 2px solid #10B981;
+}
+
+.fz-card.filled.theme-orange {
+  background-color: #FFF7ED;
+  border: 2px solid #F97316;
+}
+
+.fz-card-clickable-top {
+  cursor: pointer;
+}
+
+.fz-card-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.fz-num-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #FFFFFF;
+  color: #334155;
+  border: 1px solid #CBD5E1;
+}
+
+.fz-theme-emoji {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.fz-school-name {
+  font-size: 15px;
+  font-weight: 900;
+  color: #1E2440;
+  margin: 0 0 4px;
+  line-height: 1.3;
+}
+
+.fz-catch-copy {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  margin: 0 0 8px;
+  line-height: 1.35;
+}
+
+.fz-child-tag-pill {
+  display: inline-block;
+  background-color: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  color: #1E2440;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 10px;
+  line-height: 1.3;
+}
+
+/* 親が押したスタンプバッジ一覧 */
+.fz-stamped-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed #CBD5E1;
+}
+
+.fz-stamped-badge {
+  display: inline-block;
+  background-color: #EC4899;
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+/* 親からのワンタップスタンプボタン群 */
+.fz-parent-stamps-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.fz-stamp-btn {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1.5px solid #CBD5E1;
+  background-color: #FFFFFF;
+  color: #334155;
+  font-family: var(--font-child);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.fz-stamp-btn:hover {
+  background-color: #F8FAFC;
+}
+
+.fz-stamp-btn.active {
+  background-color: #FCE7F3;
+  border-color: #EC4899;
+  color: #BE185D;
+}
+
+/* 未登録スロット（グレー点線枠＋大きな「？」） */
+.fz-card.empty {
+  background-color: #F8FAFC;
+  border: 2px dashed #CBD5E1;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.fz-card.empty:hover {
+  background-color: #F1F5F9;
+  border-color: #94A3B8;
+}
+
+.fz-num-pill.empty-num {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background-color: #FFFFFF;
+  color: #94A3B8;
+}
+
+.fz-empty-question {
+  font-size: 46px;
+  font-weight: 900;
+  color: #CBD5E1;
+  line-height: 1;
+  margin-top: 10px;
+}
+
+.fz-empty-cta {
+  font-size: 12px;
+  font-weight: 800;
+  color: #64748B;
+  margin-top: 6px;
+}
+
+/* 子ども用：「図鑑にいれる！」気になるタグ1タップ選択モーダル */
+.zukan-tag-modal-dialog {
+  max-width: 420px;
+  border-radius: 24px !important;
+  background-color: #FFFFFF !important;
+  border: 2px solid #E2E8F0 !important;
+  padding: 20px 18px !important;
+}
+
+.zukan-tag-modal-badge {
+  display: inline-block;
+  background-color: #E0F2FE;
+  color: #0369A1;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.zukan-tag-modal-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #1E2440;
+  margin: 0 0 4px;
+  line-height: 1.4;
+}
+
+.zukan-tag-modal-sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748B;
+  margin: 0 0 14px;
+}
+
+.zukan-reason-tags-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.zukan-reason-tag-btn {
+  min-height: 54px;
+  padding: 10px 10px;
+  border-radius: 14px;
+  border: 2px solid #E2E8F0;
+  background-color: #FAF8F5;
+  color: #1E2440;
+  font-family: var(--font-child);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.35;
+}
+
+.zukan-reason-tag-btn:hover {
+  border-color: #EC4899;
+  background-color: #FFF5F8;
+}
+
+.zukan-reason-tag-btn.active {
+  border-color: #EC4899;
+  background-color: #FCE7F3;
+  color: #BE185D;
+}
+
+.zukan-tag-modal-footer {
+  margin-top: 14px;
+  text-align: center;
+  padding-top: 12px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.btn-zukan-remove-entry {
+  background-color: transparent;
+  border: 1px solid #FCA5A5;
+  color: #DC2626;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 保護者ホーム：「今夜の食卓での会話ヒント」カード（1つシンプル表示） */
+.parent-zukan-hint-card {
+  background-color: #FFFFFF;
+  border: 2px solid #FCD34D !important;
+}
+
+.parent-zukan-hint-empty {
+  background-color: #FAF8F5;
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+}
+
+.pzh-empty-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.parent-zukan-hint-active {
+  background-color: #FFFBEB;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.pzh-school-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pzh-school-pill {
+  background-color: #FFFFFF;
+  border: 1.5px solid #F59E0B;
+  color: #92400E;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pzh-tag-pill {
+  background-color: #FEF3C7;
+  color: #B45309;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pzh-question-bubble {
+  background-color: #FFFFFF;
+  border: 1.5px solid #FDE68A;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #1E2440;
+  line-height: 1.55;
+  margin: 0 0 8px;
+}
+
+.pzh-sub-tip {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #92400E;
+  margin: 0;
+}
+
+
 
 
 

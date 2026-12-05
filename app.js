@@ -1086,9 +1086,8 @@ function renderChildCampusVisualBanner(school, height = '148px', options = {}) {
         <circle cx="382" cy="145" r="26" fill="#15803D" />
       </svg>
       ${showFloatingHeart ? `
-        <button type="button" class="btn-floating-card-heart child-zukan-fav-pill ${heartActive}" onclick="event.stopPropagation(); toggleSchoolFavorite('${school.school_id}', this);" title="マイ学校図鑑についか" aria-label="気になる！">
-          ${getHeartSvg(school.is_favorite)}
-          <span class="fav-pill-txt">${school.is_favorite ? '図鑑いり！' : '気になる！'}</span>
+        <button type="button" class="btn-floating-card-heart child-zukan-fav-pill ${heartActive}" data-school-zukan-btn="${school.school_id}" onclick="event.stopPropagation(); openZukanTagSelectModal('${school.school_id}');" title="マイ学校図鑑にいれる" aria-label="図鑑にいれる！">
+          <span class="fav-pill-txt">${school.is_favorite ? '✓ 図鑑いり！' : '📖 図鑑にいれる！'}</span>
         </button>
       ` : ''}
     </div>
@@ -1358,8 +1357,11 @@ function getChildCatchphrase(school) {
 // （AI要約・会話提案・興味まとめ・気になる学校・オーキャンまとめ）
 // ==========================================
 function renderParentHomeDashboard() {
-  // 0. おうちの方の条件設定サマリーの描画
+  // 0. おうちの方の条件設定サマリー ＆ マイ学校図鑑連動「今夜の食卓での会話ヒント」の描画
   renderParentConditionsSummary();
+  if (typeof renderParentZukanConversationHint === 'function') {
+    renderParentZukanConversationHint();
+  }
 
   const parentReady = isParentConfigured();
   const childReady = isChildConfigured();
@@ -2112,67 +2114,367 @@ function showChildRewardToast(message) {
   }, 2400);
 }
 
-function getSchoolZukanBadgeMeta(school) {
+// ==========================================
+// 共有「マイ学校図鑑」：気になるタグ・親スタンプ・称号・2×3グリッド・保護者会話ヒント
+// ==========================================
+const ZUKAN_REASON_TAGS = [
+  '🔬 じっけんが楽しそう',
+  '📚 図書室がすごい',
+  '🏫 校舎がきれい',
+  '🎉 行事がもりあがる',
+  '⚽ 部活が楽しそう',
+  '🌍 世界とつながれそう',
+  '😄 先輩や先生がやさしそう',
+  '💻 パソコン・ロボがすごそう'
+];
+
+const ZUKAN_PARENT_STAMPS = [
+  '👍 いいね！',
+  '🏫 文化祭いってみる？',
+  '✨ たのしそうだね！'
+];
+
+let pendingZukanSchoolId = null;
+
+function getSchoolZukanTheme(school) {
   const name = (school && school.name) || '';
-  if (name.includes('広尾')) return { emoji: '🔬', bg: '#E0F2FE', shortName: '広尾学園' };
-  if (name.includes('渋谷教育')) return { emoji: '🌍', bg: '#FEF3C7', shortName: '渋渋' };
-  if (name.includes('芝浦')) return { emoji: '🤖', bg: '#EDE9FE', shortName: '芝浦工大' };
-  if (name.includes('開成')) return { emoji: '⚽', bg: '#DCFCE7', shortName: '開成' };
-  if (name.includes('麻布')) return { emoji: '🎉', bg: '#FCE7F3', shortName: '麻布' };
-  if (name.includes('桜蔭')) return { emoji: '📚', bg: '#FFE4E6', shortName: '桜蔭' };
-  if (name.includes('女子学院')) return { emoji: '🎵', bg: '#FEF3C7', shortName: '女子学院' };
-  if (name.includes('雙葉')) return { emoji: '🌸', bg: '#FCE7F3', shortName: '雙葉' };
-  const shortName = name.replace(/中学校$|中等教育学校$|学園中学校$/g, '').slice(0, 6) || '学校';
-  return { emoji: '🏫', bg: '#E0F2FE', shortName };
+  if (name.includes('広尾')) {
+    return {
+      theme: 'blue',
+      emoji: '🔬',
+      shortName: '広尾学園',
+      catchCopy: '毎日じっけん＆世界とつながる学校',
+      defaultTag: '🔬 じっけんが楽しそう'
+    };
+  }
+  if (name.includes('渋谷教育')) {
+    return {
+      theme: 'blue',
+      emoji: '🌍',
+      shortName: '渋谷教育学園渋谷',
+      catchCopy: 'じぶんで調べて世界へひろがる学校',
+      defaultTag: '🌍 世界とつながれそう'
+    };
+  }
+  if (name.includes('芝浦')) {
+    return {
+      theme: 'blue',
+      emoji: '🤖',
+      shortName: '芝浦工大附属',
+      catchCopy: 'ロボットやものづくりが楽しい学校',
+      defaultTag: '💻 パソコン・ロボがすごそう'
+    };
+  }
+  if (name.includes('開成')) {
+    return {
+      theme: 'orange',
+      emoji: '⚽',
+      shortName: '開成中学校',
+      catchCopy: 'あつい運動会と一生の仲間ができる学校',
+      defaultTag: '⚽ 部活が楽しそう'
+    };
+  }
+  if (name.includes('麻布')) {
+    return {
+      theme: 'orange',
+      emoji: '🎉',
+      shortName: '麻布中学校',
+      catchCopy: 'じゆうな校風と文化祭が熱い学校',
+      defaultTag: '🎉 行事がもりあがる'
+    };
+  }
+  if (name.includes('桜蔭')) {
+    return {
+      theme: 'green',
+      emoji: '📚',
+      shortName: '桜蔭中学校',
+      catchCopy: '本がいっぱいの図書館と本格じっけん',
+      defaultTag: '📚 図書室がすごい'
+    };
+  }
+  if (name.includes('女子学院')) {
+    return {
+      theme: 'green',
+      emoji: '🎵',
+      shortName: '女子学院中学校',
+      catchCopy: 'じぶんで考える自由な毎日と音楽',
+      defaultTag: '😄 先輩や先生がやさしそう'
+    };
+  }
+  if (name.includes('雙葉')) {
+    return {
+      theme: 'green',
+      emoji: '🌸',
+      shortName: '雙葉中学校',
+      catchCopy: 'きれいな図書館とあたたかい仲間',
+      defaultTag: '🏫 校舎がきれい'
+    };
+  }
+  const shortName = name.replace(/中学校$|中等教育学校$/g, '').slice(0, 8) || '学校';
+  return {
+    theme: 'blue',
+    emoji: '🏫',
+    shortName,
+    catchCopy: 'すきなことをのびのび学べる学校',
+    defaultTag: '🏫 校舎がきれい'
+  };
 }
 
-function renderChildSchoolZukan() {
-  const grid = document.getElementById('childZukanGrid');
+function getSchoolZukanBadgeMeta(school) {
+  const t = getSchoolZukanTheme(school);
+  return { emoji: t.emoji, bg: t.theme === 'blue' ? '#DBEAFE' : t.theme === 'green' ? '#D1FAE5' : '#FFEDD5', shortName: t.shortName };
+}
+
+function ensureZukanEntries() {
+  if (!Array.isArray(AppSchema.school_zukan)) {
+    AppSchema.school_zukan = [];
+  }
+  // 既存の is_favorite と同期（お気に入りなのに図鑑未登録の学校を補完）
+  const favSchools = SCHOOL_DATABASE.filter(s => s.is_favorite);
+  favSchools.forEach(sch => {
+    if (!AppSchema.school_zukan.some(e => e.school_id === sch.school_id) && AppSchema.school_zukan.length < 6) {
+      const t = getSchoolZukanTheme(sch);
+      AppSchema.school_zukan.push({
+        school_id: sch.school_id,
+        tag: t.defaultTag,
+        stamps: [],
+        added_at: new Date().toISOString()
+      });
+    }
+  });
+  // 図鑑にある学校は is_favorite = true に揃える
+  const zukanIds = new Set(AppSchema.school_zukan.map(e => e.school_id));
+  SCHOOL_DATABASE.forEach(s => {
+    if (zukanIds.has(s.school_id)) s.is_favorite = true;
+  });
+  // 存在しない学校IDを除外し最大6枠に収める
+  AppSchema.school_zukan = AppSchema.school_zukan
+    .filter(e => SCHOOL_DATABASE.some(s => s.school_id === e.school_id))
+    .slice(0, 6);
+  return AppSchema.school_zukan;
+}
+
+function computeZukanTypeBadge(entries) {
+  if (!entries || entries.length === 0) {
+    return {
+      icon: '🧭',
+      text: 'きになる学校を見つけて「マイ図鑑」をつくろう！'
+    };
+  }
+  const scores = { blue: 0, green: 0, orange: 0, global: 0 };
+  entries.forEach(entry => {
+    const sch = SCHOOL_DATABASE.find(s => s.school_id === entry.school_id);
+    const t = getSchoolZukanTheme(sch);
+    scores[t.theme] = (scores[t.theme] || 0) + 1;
+    const tag = entry.tag || '';
+    if (tag.includes('じっけん') || tag.includes('パソコン')) scores.blue += 1;
+    if (tag.includes('図書室') || tag.includes('校舎')) scores.green += 1;
+    if (tag.includes('行事') || tag.includes('部活')) scores.orange += 1;
+    if (tag.includes('世界')) scores.global += 2;
+  });
+
+  if (scores.global >= 2 && scores.global >= scores.blue) {
+    return { icon: '🌍', text: 'あなたは「せかいへはばたくグローバル」タイプ！' };
+  }
+  if (scores.blue >= scores.green && scores.blue >= scores.orange) {
+    return { icon: '🔬', text: 'あなたは「ワクワク実験チャレンジャー」タイプ！' };
+  }
+  if (scores.green >= scores.blue && scores.green >= scores.orange) {
+    return { icon: '📚', text: 'あなたは「ひらめき文化クリエイター」タイプ！' };
+  }
+  if (scores.orange > scores.blue && scores.orange > scores.green) {
+    return { icon: '⚽', text: 'あなたは「げんきいっぱいアクション」タイプ！' };
+  }
+  return { icon: '✨', text: 'あなたは「なんでも楽しむたんけんマスター」タイプ！' };
+}
+
+function openZukanTagSelectModal(schoolId) {
+  const school = SCHOOL_DATABASE.find(s => s.school_id === schoolId);
+  if (!school) return;
+  const entries = ensureZukanEntries();
+  const existing = entries.find(e => e.school_id === schoolId);
+
+  if (!existing && entries.length >= 6) {
+    showChildRewardToast('📖 マイ図鑑はいっぱい（6/6校）だよ！親子画面で見てみてね');
+    return;
+  }
+
+  pendingZukanSchoolId = schoolId;
+  const overlay = document.getElementById('zukanTagSelectOverlay');
+  const titleEl = document.getElementById('zukanTagModalTitle');
+  const gridEl = document.getElementById('zukanReasonTagsGrid');
+  const removeWrap = document.getElementById('zukanTagModalRemoveWrap');
+
+  if (titleEl) {
+    titleEl.textContent = existing
+      ? `「${school.name}」の気になるタグをかえる`
+      : `「${school.name}」を図鑑にいれる！`;
+  }
+
+  if (gridEl) {
+    gridEl.innerHTML = ZUKAN_REASON_TAGS.map(tag => {
+      const isActive = existing && existing.tag === tag;
+      return `
+        <button type="button" class="zukan-reason-tag-btn ${isActive ? 'active' : ''}"
+          onclick="selectZukanReasonTagAndSave('${tag.replace(/'/g, "\\'")}')">
+          ${tag}
+        </button>
+      `;
+    }).join('');
+  }
+
+  if (removeWrap) {
+    removeWrap.style.display = existing ? 'block' : 'none';
+  }
+  if (overlay) {
+    overlay.style.display = 'flex';
+  }
+}
+
+function closeZukanTagSelectModal() {
+  const overlay = document.getElementById('zukanTagSelectOverlay');
+  if (overlay) overlay.style.display = 'none';
+  pendingZukanSchoolId = null;
+}
+
+function selectZukanReasonTagAndSave(tagLabel) {
+  if (!pendingZukanSchoolId) return;
+  const schoolId = pendingZukanSchoolId;
+  const school = SCHOOL_DATABASE.find(s => s.school_id === schoolId);
+  if (!school) return;
+
+  const entries = ensureZukanEntries();
+  const existing = entries.find(e => e.school_id === schoolId);
+
+  if (existing) {
+    existing.tag = tagLabel;
+  } else {
+    entries.push({
+      school_id: schoolId,
+      tag: tagLabel,
+      stamps: [],
+      added_at: new Date().toISOString()
+    });
+  }
+  school.is_favorite = true;
+
+  closeZukanTagSelectModal();
+  saveAppStateToLocalStorage();
+  syncAllZukanUIs();
+
+  const count = entries.length;
+  const remain = Math.max(0, 6 - count);
+  showChildRewardToast(remain === 0 ? '🎉 マイ学校図鑑 6校コンプリート！' : `📖 「${getSchoolZukanTheme(school).shortName}」を図鑑にいれたよ！（${count}/6校）`);
+}
+
+function removeCurrentModalSchoolFromZukan() {
+  if (!pendingZukanSchoolId) return;
+  const schoolId = pendingZukanSchoolId;
+  const school = SCHOOL_DATABASE.find(s => s.school_id === schoolId);
+  if (school) school.is_favorite = false;
+  AppSchema.school_zukan = (AppSchema.school_zukan || []).filter(e => e.school_id !== schoolId);
+  closeZukanTagSelectModal();
+  saveAppStateToLocalStorage();
+  syncAllZukanUIs();
+  showChildRewardToast('図鑑からはずしたよ');
+}
+
+function toggleFamilyZukanStamp(schoolId, stampLabel, ev) {
+  if (ev) ev.stopPropagation();
+  const entries = ensureZukanEntries();
+  const entry = entries.find(e => e.school_id === schoolId);
+  if (!entry) return;
+  if (!Array.isArray(entry.stamps)) entry.stamps = [];
+
+  const idx = entry.stamps.indexOf(stampLabel);
+  if (idx >= 0) {
+    entry.stamps.splice(idx, 1);
+  } else {
+    entry.stamps.push(stampLabel);
+    showChildRewardToast(`${stampLabel} スタンプをおしたよ！`);
+  }
+  saveAppStateToLocalStorage();
+  renderFamilyZukan();
+}
+
+function openSearchFromFamilyZukan() {
+  currentUserMode = 'child';
+  syncChildModeBodyClass('child');
+  updateHeaderModePills('child');
+  switchAppView('search');
+}
+
+function renderFamilyZukan() {
+  const grid = document.getElementById('familyZukanGrid');
   if (!grid) return;
 
+  const entries = ensureZukanEntries();
   const TOTAL_SLOTS = 6;
-  const favSchools = SCHOOL_DATABASE.filter(s => s.is_favorite);
-  const count = favSchools.length;
-  const displayCount = Math.min(count, TOTAL_SLOTS);
-  const remaining = Math.max(0, TOTAL_SLOTS - count);
+  const count = entries.length;
 
-  const countEl = document.getElementById('childZukanCountText');
-  const remainEl = document.getElementById('childZukanRemainingText');
-  const fillEl = document.getElementById('childZukanProgressFill');
+  const countBadge = document.getElementById('familyZukanCountBadge');
+  if (countBadge) countBadge.textContent = `${count} / ${TOTAL_SLOTS} 校はっけん！`;
 
-  if (countEl) countEl.textContent = `${count} / ${TOTAL_SLOTS} 校`;
-  if (remainEl) {
-    if (remaining === 0) {
-      remainEl.textContent = '🎉 コンプリート！';
-      remainEl.classList.add('completed');
-    } else {
-      remainEl.textContent = `あと ${remaining}校 あつめよう！`;
-      remainEl.classList.remove('completed');
-    }
-  }
-  if (fillEl) {
-    fillEl.style.width = `${Math.round((displayCount / TOTAL_SLOTS) * 100)}%`;
-  }
+  const fillEl = document.getElementById('familyZukanProgressFill');
+  if (fillEl) fillEl.style.width = `${Math.round((Math.min(count, TOTAL_SLOTS) / TOTAL_SLOTS) * 100)}%`;
+
+  const typeInfo = computeZukanTypeBadge(entries);
+  const typeIconEl = document.getElementById('familyZukanTypeIcon');
+  const typeTextEl = document.getElementById('familyZukanTypeText');
+  if (typeIconEl) typeIconEl.textContent = typeInfo.icon;
+  if (typeTextEl) typeTextEl.textContent = typeInfo.text;
 
   let html = '';
   for (let i = 0; i < TOTAL_SLOTS; i++) {
-    const sch = favSchools[i];
-    if (sch) {
-      const badge = getSchoolZukanBadgeMeta(sch);
+    const numStr = `No.0${i + 1}`;
+    const entry = entries[i];
+    if (entry) {
+      const sch = SCHOOL_DATABASE.find(s => s.school_id === entry.school_id);
+      if (!sch) continue;
+      const theme = getSchoolZukanTheme(sch);
+      const stamps = Array.isArray(entry.stamps) ? entry.stamps : [];
+
+      const stampedBadgesHtml = stamps.length > 0 ? `
+        <div class="fz-stamped-badges-row">
+          ${stamps.map(st => `<span class="fz-stamped-badge">${escapeFamilyHtml(st)}</span>`).join('')}
+        </div>
+      ` : '';
+
+      const stampBtnsHtml = `
+        <div class="fz-parent-stamps-bar">
+          ${ZUKAN_PARENT_STAMPS.map(st => {
+            const active = stamps.includes(st);
+            return `
+              <button type="button" class="fz-stamp-btn ${active ? 'active' : ''}"
+                onclick="toggleFamilyZukanStamp('${sch.school_id}', '${st.replace(/'/g, "\\'")}', event)">
+                ${escapeFamilyHtml(st)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
       html += `
-        <button type="button" class="child-zukan-slot filled" onclick="openSchoolDetailScreen('${sch.school_id}')">
-          <span class="zukan-slot-num">No.${i + 1}</span>
-          <span class="zukan-slot-emoji" style="background-color:${badge.bg};">${badge.emoji}</span>
-          <span class="zukan-slot-name">${badge.shortName}</span>
-          <span class="zukan-slot-stamp">はっけん！</span>
-        </button>
+        <div class="fz-card filled theme-${theme.theme}">
+          <div class="fz-card-clickable-top" onclick="openSchoolDetailScreen('${sch.school_id}')">
+            <div class="fz-card-top-meta">
+              <span class="fz-num-pill">${numStr}</span>
+              <span class="fz-theme-emoji">${theme.emoji}</span>
+            </div>
+            <h3 class="fz-school-name">${escapeFamilyHtml(theme.shortName)}</h3>
+            <p class="fz-catch-copy">${escapeFamilyHtml(theme.catchCopy)}</p>
+            <div class="fz-child-tag-pill">${escapeFamilyHtml(entry.tag || theme.defaultTag)}</div>
+          </div>
+          ${stampedBadgesHtml}
+          ${stampBtnsHtml}
+        </div>
       `;
     } else {
       html += `
-        <button type="button" class="child-zukan-slot empty" onclick="switchAppView('search')">
-          <span class="zukan-slot-num">No.${i + 1}</span>
-          <span class="zukan-slot-question">？</span>
-          <span class="zukan-slot-empty-label">さがしにいこう</span>
+        <button type="button" class="fz-card empty" onclick="openSearchFromFamilyZukan()">
+          <span class="fz-num-pill empty-num">${numStr}</span>
+          <span class="fz-empty-question">？</span>
+          <span class="fz-empty-cta">学校をさがしにいこう</span>
         </button>
       `;
     }
@@ -2180,47 +2482,132 @@ function renderChildSchoolZukan() {
   grid.innerHTML = html;
 }
 
+function renderParentZukanConversationHint() {
+  const box = document.getElementById('parentZukanConvoHintBox');
+  if (!box) return;
+
+  const entries = ensureZukanEntries();
+  if (entries.length === 0) {
+    box.innerHTML = `
+      <div class="parent-zukan-hint-empty">
+        <p class="pzh-empty-text">まだ「マイ学校図鑑」に学校がありません。<br>お子さまが気になる学校を図鑑に入れると、今夜の食卓で話せるヒントが1つここに届きます。</p>
+      </div>
+    `;
+    return;
+  }
+
+  // 最新の登録校（または最後の1校）をもとにシンプルな会話ヒントを1つ生成
+  const latest = entries[entries.length - 1];
+  const school = SCHOOL_DATABASE.find(s => s.school_id === latest.school_id);
+  const schoolName = school ? school.name : '気になる学校';
+  const tag = latest.tag || '気になるポイント';
+
+  let questionPhrase = `「${schoolName}のどんなところが楽しそうに見えた？」`;
+  if (tag.includes('じっけん')) {
+    questionPhrase = `「${schoolName}の理科室で、どんな実験をやってみたい？」`;
+  } else if (tag.includes('図書室')) {
+    questionPhrase = `「${schoolName}の大きな図書室で、どんな本を読んでみたい？」`;
+  } else if (tag.includes('校舎')) {
+    questionPhrase = `「${schoolName}の校舎、今度いっしょに見に行ってみようか？」`;
+  } else if (tag.includes('行事')) {
+    questionPhrase = `「${schoolName}の文化祭や行事、どんな出し物を見てみたい？」`;
+  } else if (tag.includes('部活')) {
+    questionPhrase = `「${schoolName}に入ったら、どの部活に入ってみたい？」`;
+  } else if (tag.includes('世界')) {
+    questionPhrase = `「${schoolName}で外国のことばや文化を学べたら楽しそうだね、どこの国に興味ある？」`;
+  } else if (tag.includes('先輩') || tag.includes('先生')) {
+    questionPhrase = `「${schoolName}の先輩や先生に、説明会で聞いてみたいことはある？」`;
+  } else if (tag.includes('パソコン') || tag.includes('ロボ')) {
+    questionPhrase = `「${schoolName}のパソコンやロボットで、どんなものを作ってみたい？」`;
+  }
+
+  box.innerHTML = `
+    <div class="parent-zukan-hint-active">
+      <div class="pzh-school-meta">
+        <span class="pzh-school-pill">📖 ${escapeFamilyHtml(schoolName)}</span>
+        <span class="pzh-tag-pill">${escapeFamilyHtml(tag)}</span>
+      </div>
+      <p class="pzh-question-bubble">${escapeFamilyHtml(questionPhrase)}</p>
+      <p class="pzh-sub-tip">※お子さまが選んだ「気になるタグ」から作った、今夜の食卓のひとことヒントです。</p>
+    </div>
+  `;
+}
+
+function renderChildSchoolZukan() {
+  const entries = ensureZukanEntries();
+  const TOTAL_SLOTS = 6;
+  const count = entries.length;
+  const remaining = Math.max(0, TOTAL_SLOTS - count);
+
+  const countEl = document.getElementById('childZukanCountText');
+  const remainEl = document.getElementById('childZukanRemainingText');
+
+  if (countEl) countEl.textContent = `${count} / ${TOTAL_SLOTS} 校`;
+  if (remainEl) {
+    remainEl.textContent = remaining === 0
+      ? '🎉 6校コンプリート！親子で見てみよう'
+      : `あと ${remaining}校 あつめよう！`;
+  }
+
+  renderFamilyZukan();
+  renderParentZukanConversationHint();
+}
+
+function syncAllZukanUIs() {
+  const entries = ensureZukanEntries();
+  const zukanIds = new Set(entries.map(e => e.school_id));
+
+  // カード上の「図鑑にいれる！ / 図鑑いり！」ボタンを全同期
+  document.querySelectorAll('[data-school-zukan-btn]').forEach(btn => {
+    const sid = btn.getAttribute('data-school-zukan-btn');
+    const isIn = zukanIds.has(sid);
+    btn.classList.toggle('active', isIn);
+    btn.innerHTML = `<span class="fav-pill-txt">${isIn ? '✓ 図鑑いり！' : '📖 図鑑にいれる！'}</span>`;
+  });
+
+  // 詳細画面上部のボタンも同期
+  if (currentDetailSchoolId) {
+    const isIn = zukanIds.has(currentDetailSchoolId);
+    const btnTopFav = document.getElementById('btnDetailFavTop');
+    const btnTopFavLabel = document.getElementById('btnDetailFavTopLabel');
+    if (btnTopFav) btnTopFav.classList.toggle('active', isIn);
+    if (btnTopFavLabel) btnTopFavLabel.textContent = isIn ? '図鑑いり！' : '図鑑にいれる！';
+  }
+
+  if (isFavoriteFilterActive) {
+    renderSchoolSearchList();
+  }
+  renderChildSchoolZukan();
+  renderMypageFavorites();
+}
+
 function toggleSchoolFavorite(schoolId, btnEl) {
+  if (currentUserMode === 'child') {
+    openZukanTagSelectModal(schoolId);
+    return;
+  }
   const school = SCHOOL_DATABASE.find(s => s.school_id === schoolId);
   if (school) {
     school.is_favorite = !school.is_favorite;
-    if (btnEl) {
-      if (btnEl.classList.contains('child-zukan-fav-pill')) {
-        btnEl.innerHTML = `${getHeartSvg(school.is_favorite)}<span class="fav-pill-txt">${school.is_favorite ? '図鑑いり！' : '気になる！'}</span>`;
-      } else {
-        btnEl.innerHTML = getHeartSvg(school.is_favorite);
-      }
-      if (school.is_favorite) {
-        btnEl.classList.add('active');
-      } else {
-        btnEl.classList.remove('active');
-      }
-    }
     if (school.is_favorite) {
-      recordFamilyFootprint('favorite_school', school.name, { school_id: school.school_id });
-      if (currentUserMode === 'child') {
-        const favCount = SCHOOL_DATABASE.filter(s => s.is_favorite).length;
-        const remain = Math.max(0, 6 - favCount);
-        showChildRewardToast(remain === 0 ? '🎉 マイ学校図鑑 コンプリート！' : `📖 マイ学校図鑑についか！（あと${remain}校）`);
-        if (typeof addFamilyClearNotice === 'function') {
-          addFamilyClearNotice({
-            noticeType: 'zukan_add',
-            actionType: 'favorite_school',
-            badgeIcon: '📖',
-            title: 'マイ図鑑についか！',
-            schoolId: school.school_id,
-            schoolName: school.name
-          });
-        }
+      const entries = ensureZukanEntries();
+      if (!entries.some(e => e.school_id === schoolId) && entries.length < 6) {
+        entries.push({
+          school_id: schoolId,
+          tag: getSchoolZukanTheme(school).defaultTag,
+          stamps: [],
+          added_at: new Date().toISOString()
+        });
       }
+    } else {
+      AppSchema.school_zukan = (AppSchema.school_zukan || []).filter(e => e.school_id !== schoolId);
     }
-    // いいねフィルター表示中なら即時更新
-    if (isFavoriteFilterActive) {
-      renderSchoolSearchList();
+    if (btnEl) {
+      btnEl.innerHTML = getHeartSvg(school.is_favorite);
+      btnEl.classList.toggle('active', school.is_favorite);
     }
-    renderChildSchoolZukan();
-    renderMypageFavorites();
     saveAppStateToLocalStorage();
+    syncAllZukanUIs();
   }
 }
 
@@ -3613,27 +4000,26 @@ function closeSchoolDetailModalOnBackdrop(e) {
 
 function toggleDetailFavFromTop(btnEl) {
   if (!currentDetailSchoolId) return;
+  if (currentUserMode === 'child') {
+    openZukanTagSelectModal(currentDetailSchoolId);
+    return;
+  }
   const school = SCHOOL_DATABASE.find(s => s.school_id === currentDetailSchoolId);
   if (!school) return;
 
   school.is_favorite = !school.is_favorite;
   if (school.is_favorite) {
-    recordFamilyFootprint('favorite_school', school.name, { school_id: school.school_id });
-    if (currentUserMode === 'child') {
-      const favCount = SCHOOL_DATABASE.filter(s => s.is_favorite).length;
-      const remain = Math.max(0, 6 - favCount);
-      showChildRewardToast(remain === 0 ? '🎉 マイ学校図鑑 コンプリート！' : `📖 マイ学校図鑑についか！（あと${remain}校）`);
-      if (typeof addFamilyClearNotice === 'function') {
-        addFamilyClearNotice({
-          noticeType: 'zukan_add',
-          actionType: 'favorite_school',
-          badgeIcon: '📖',
-          title: 'マイ図鑑についか！',
-          schoolId: school.school_id,
-          schoolName: school.name
-        });
-      }
+    const entries = ensureZukanEntries();
+    if (!entries.some(e => e.school_id === school.school_id) && entries.length < 6) {
+      entries.push({
+        school_id: school.school_id,
+        tag: getSchoolZukanTheme(school).defaultTag,
+        stamps: [],
+        added_at: new Date().toISOString()
+      });
     }
+  } else {
+    AppSchema.school_zukan = (AppSchema.school_zukan || []).filter(e => e.school_id !== school.school_id);
   }
   renderChildSchoolZukan();
   saveAppStateToLocalStorage();
@@ -7071,6 +7457,24 @@ function setupReviewWizardUI(mode, targetPlan = null) {
         function loadDemoData() {
           if (confirm("💡 動作確認用のデモデータを読み込みますか？\n（保護者とお子さま双方のサンプル回答が入り、学校提案やAI会話提案、比較機能などをすぐにお試しいただけます）")) {
             AppSchema = JSON.parse(JSON.stringify(DEMO_SAMPLE_DATA));
+            // 共有「マイ学校図鑑」のサンプル2校をセット
+            AppSchema.school_zukan = [
+              {
+                school_id: 'sch_hiroo',
+                tag: '🔬 じっけんが楽しそう',
+                stamps: ['👍 いいね！'],
+                added_at: new Date().toISOString()
+              },
+              {
+                school_id: 'sch_azabu',
+                tag: '🎉 行事がもりあがる',
+                stamps: ['🏫 文化祭いってみる？'],
+                added_at: new Date().toISOString()
+              }
+            ];
+            SCHOOL_DATABASE.forEach(s => {
+              s.is_favorite = (s.school_id === 'sch_hiroo' || s.school_id === 'sch_azabu');
+            });
             ensureInitialFamilyData();
             saveAppStateToLocalStorage();
             executeSchoolMatching();
@@ -7309,7 +7713,8 @@ function setupReviewWizardUI(mode, targetPlan = null) {
               visit_planned_events: AppSchema.visit_planned_events,
               visit_reviews: AppSchema.visit_reviews,
               family_posts: AppSchema.family_posts,
-              family_footprints: AppSchema.family_footprints
+              family_footprints: AppSchema.family_footprints,
+              school_zukan: AppSchema.school_zukan || []
             };
             localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(dataToSave));
           } catch (e) {
@@ -7363,6 +7768,11 @@ function setupReviewWizardUI(mode, targetPlan = null) {
             if (Array.isArray(parsed.visit_reviews)) AppSchema.visit_reviews = parsed.visit_reviews;
             if (Array.isArray(parsed.family_posts)) AppSchema.family_posts = parsed.family_posts;
             if (Array.isArray(parsed.family_footprints)) AppSchema.family_footprints = parsed.family_footprints;
+            if (Array.isArray(parsed.school_zukan)) {
+              AppSchema.school_zukan = parsed.school_zukan;
+              const zIds = new Set(parsed.school_zukan.map(e => e.school_id));
+              SCHOOL_DATABASE.forEach(s => { s.is_favorite = zIds.has(s.school_id); });
+            }
             if (parsed.child_footprint_settings && typeof parsed.child_footprint_settings === 'object') {
               AppSchema.child_footprint_settings = {
                 is_configured: !!parsed.child_footprint_settings.is_configured,
@@ -7456,6 +7866,7 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           renderMypageProfileHeader();
           renderParentConditionsSummary();
           renderMypageChildProfile();
+          renderChildSchoolZukan();
           ensureInitialFamilyData();
         });
 
@@ -9203,15 +9614,7 @@ function setupReviewWizardUI(mode, targetPlan = null) {
         }
 
         function renderFamilyScreen() {
-          ensureInitialFamilyData();
-          ensureChildFootprintSettings();
-
-          // 最初親子画面を開いた際：まずそのユーザーが誰なのか（子どもだった場合は残す足跡のカテゴリー選択）を表示
-          if (!familyViewerSelectedInSession) {
-            openFamilyUserSelectGate();
-            return;
-          }
-
-          enterFamilyMainContent();
+          // 親子画面のメイン機能：共有「マイ学校図鑑」をそのまま表示
+          renderFamilyZukan();
         }
 
