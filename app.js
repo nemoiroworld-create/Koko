@@ -7577,7 +7577,7 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           const btnFpSettings = document.getElementById('btnOpenChildFpSettings');
 
           if (emojiEl) emojiEl.textContent = info.avatar;
-          if (textEl) textEl.textContent = role === 'child' ? `${info.name}（子ども）で利用中` : `${info.name}（保護者）で利用中`;
+          if (textEl) textEl.textContent = `${info.name}`;
           // 足跡の制限設定ボタンは子ども自身のみ操作可能
           if (btnFpSettings) {
             btnFpSettings.style.display = role === 'child' ? 'inline-flex' : 'none';
@@ -7674,12 +7674,11 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           const day = d.getDate();
           const hours = String(d.getHours()).padStart(2, '0');
           const mins = String(d.getMinutes()).padStart(2, '0');
-          const datePart = `${month}/${day} ${hours}:${mins}`;
 
-          if (diffSec < 60) return `たった今（${hours}:${mins}）`;
-          if (diffSec < 3600) return `${Math.floor(diffSec / 60)}分前（${hours}:${mins}）`;
-          if (diffSec < 86400 && d.getDate() === now.getDate()) return `今日 ${hours}:${mins}`;
-          return datePart;
+          if (diffSec < 60) return 'たった今';
+          if (diffSec < 3600) return `${Math.floor(diffSec / 60)}分前`;
+          if (diffSec < 86400 && d.getDate() === now.getDate()) return `${hours}:${mins}`;
+          return `${month}/${day} ${hours}:${mins}`;
         }
 
         function getPostActionLabel(post) {
@@ -8371,49 +8370,49 @@ function setupReviewWizardUI(mode, targetPlan = null) {
               return {
                 icon: '♥',
                 bgColor: '#FFE4E6',
-                textColor: '#BE123C',
-                label: 'いいね・リアクション',
-                actionVerb: 'がつぶやきにリアクションしました'
+                textColor: '#E11D48',
+                label: 'いいね',
+                actionVerb: 'がつぶやきにいいね'
               };
             case 'reply_post':
               return {
                 icon: '💬',
                 bgColor: '#E0F2FE',
-                textColor: '#0369A1',
-                label: '返信・フィードバック',
-                actionVerb: 'がつぶやきに返信しました'
+                textColor: '#0284C7',
+                label: '返信',
+                actionVerb: 'がつぶやきに返信'
               };
             case 'favorite_school':
               return {
                 icon: '★',
                 bgColor: '#FEF3C7',
-                textColor: '#B45309',
-                label: 'お気に入り登録',
-                actionVerb: 'が学校をお気に入り登録しました'
+                textColor: '#D97706',
+                label: 'お気に入り',
+                actionVerb: 'が学校をお気に入り'
               };
             case 'view_school':
               return {
                 icon: '🏫',
                 bgColor: '#DCFCE7',
-                textColor: '#166534',
-                label: '学校の詳細確認',
-                actionVerb: 'が学校の詳細画面を確認しました'
+                textColor: '#15803D',
+                label: '学校チェック',
+                actionVerb: 'が学校をチェック'
               };
             case 'review_event':
               return {
                 icon: '📝',
                 bgColor: '#F3E8FF',
-                textColor: '#6B21A8',
-                label: 'イベントの振り返り',
-                actionVerb: 'がイベントの振り返りを入力しました'
+                textColor: '#7C3AED',
+                label: '見学メモ',
+                actionVerb: 'が見学メモを記録'
               };
             default:
               return {
                 icon: '✨',
                 bgColor: '#F1F5F9',
-                textColor: '#334155',
-                label: customName || '活動記録',
-                actionVerb: `が「${customName || '活動'}」を記録しました`
+                textColor: '#475569',
+                label: customName || '活動',
+                actionVerb: `が${customName || '活動'}を記録`
               };
           }
         }
@@ -8426,55 +8425,21 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           const pInfo = getActorDisplayInfo('parent');
           const cInfo = getActorDisplayInfo('child');
 
-          // 足跡タブ上部の子ども用プライバシー設定バナー更新
-          const bannerEl = document.getElementById('familyFootprintPrivacyBanner');
-          if (bannerEl) {
-            const settings = ensureChildFootprintSettings();
-            const allowedKeys = Object.keys(settings.allowed_actions || {}).filter(k => !!settings.allowed_actions[k]);
-            const viewerIsChild = (familyCurrentViewerRole || familyActiveActor) === 'child';
-
-            if (viewerIsChild) {
-              bannerEl.innerHTML = `
-                <div class="fp-privacy-child-bar">
-                  <span class="fp-privacy-status-text">🔒 残す足跡：<strong>${allowedKeys.length} / 5 項目</strong>をONにしています</span>
-                  <button type="button" class="btn-fp-privacy-edit" onclick="openChildFootprintCategoryModal()">
-                    ⚙️ カテゴリー別にえらぶ
-                  </button>
-                </div>
-              `;
-            } else {
-              bannerEl.innerHTML = '';
-            }
-          }
-
-          const myRole = familyCurrentViewerRole || familyActiveActor || 'parent';
-          const kw = familySearchKeyword.toLowerCase();
-
-          // 子どもの足跡は、子ども自身が許可したカテゴリー（actionType）のみ表示＋各種フィルター連動
+          // 子どもの足跡は、子ども自身が許可したカテゴリー（actionType）のみ表示＋「すべて / 保護者 / 子ども」で絞り込み
           const allFootprints = Array.isArray(AppSchema.family_footprints) ? AppSchema.family_footprints : [];
-          let list = allFootprints.filter(item => {
+          const list = allFootprints.filter(item => {
             if (item.actorRole === 'child' && item.actionType !== 'other' && item.actionType !== 'murmur' && !isChildFootprintActionAllowed(item.actionType)) {
               return false;
             }
-            if (familyTimelineScope === 'my' && item.actorRole !== myRole) return false;
-            if (familyFilterMember !== 'all' && item.actorRole !== familyFilterMember) return false;
             if (currentFootprintFilter === 'parent' && item.actorRole !== 'parent') return false;
             if (currentFootprintFilter === 'child' && item.actorRole !== 'child') return false;
-            if (familyFilterAction !== 'all' && item.actionType !== familyFilterAction) return false;
-            const fpDate = item.date || (item.createdAt ? item.createdAt.slice(0, 10) : '');
-            if (familyFilterDate && fpDate !== familyFilterDate) return false;
-
-            if (kw) {
-              const text = `${item.targetName || ''} ${item.detail || ''} ${item.actorName || ''} ${item.customActionName || ''}`.toLowerCase();
-              if (!text.includes(kw)) return false;
-            }
             return true;
           });
 
           if (list.length === 0) {
             container.innerHTML = `
       <div class="family-empty-card">
-        <p class="family-empty-title">表示できる足跡がありません</p>
+        <p class="family-empty-title">足跡はまだありません</p>
       </div>
     `;
             return;
@@ -8484,7 +8449,6 @@ function setupReviewWizardUI(mode, targetPlan = null) {
             const isChild = fp.actorRole === 'child';
             const actorInfo = isChild ? cInfo : pInfo;
             const actorName = fp.actorName || actorInfo.name;
-            const actorAvatar = fp.actorAvatar || actorInfo.avatar;
             const meta = getFootprintActionMeta(fp.actionType, fp.customActionName);
 
             const targetAttrs = fp.schoolId
@@ -8498,13 +8462,13 @@ function setupReviewWizardUI(mode, targetPlan = null) {
         </div>
         <div class="family-fp-content">
           <div class="family-fp-meta-row">
-            <span class="family-fp-who">${escapeFamilyHtml(actorAvatar)} ${escapeFamilyHtml(actorName)}${meta.actionVerb}</span>
+            <span class="family-fp-who">${escapeFamilyHtml(actorName)}${meta.actionVerb}</span>
             <span class="family-fp-time">${formatFamilyTimestamp(fp.createdAt)}</span>
           </div>
           ${fp.targetName ? `
             <div ${targetAttrs}>
               <span>${escapeFamilyHtml(fp.targetName)}</span>
-              ${fp.detail ? `<span style="color:#64748B; margin-left:6px;">${escapeFamilyHtml(fp.detail)}</span>` : ''}
+              ${fp.detail ? `<span class="family-fp-detail-inline">${escapeFamilyHtml(fp.detail)}</span>` : ''}
             </div>
           ` : ''}
         </div>

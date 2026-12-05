@@ -8603,6 +8603,354 @@ body.child-mode-active .school-detail-screen-header .btn-screen-fav-top.active s
   overflow-y: auto;
 }
 
+/* ========================================================
+   親子画面：シンプル＆ミニマルデザイン上書き
+   ======================================================== */
+#homeFamilyViewBlock .family-entry-gate-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  padding: 24px 18px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+#homeFamilyViewBlock .family-who-choice-card {
+  border: 1.5px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: none;
+  background-color: #FFFFFF;
+}
+
+#homeFamilyViewBlock .family-who-choice-card:hover {
+  border-color: #94A3B8;
+  background-color: #F8FAFC;
+  transform: none;
+}
+
+#homeFamilyViewBlock .family-viewer-status-bar {
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid #F1F5F9;
+  border-radius: 0;
+  padding: 2px 2px 10px;
+  margin-bottom: 12px;
+}
+
+#homeFamilyViewBlock .family-viewer-badge {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1E293B;
+}
+
+#homeFamilyViewBlock .btn-family-viewer-action {
+  background-color: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  box-shadow: none;
+}
+
+#homeFamilyViewBlock .btn-family-viewer-action:hover {
+  background-color: #F1F5F9;
+  color: #1E293B;
+}
+
+/* すっきりセグメント型 2タブ（つぶやき / 足跡） */
+#homeFamilyViewBlock .family-sub-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background-color: #F1F5F9;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+
+#homeFamilyViewBlock .family-sub-tab {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: none;
+  background-color: transparent;
+  color: #64748B;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+#homeFamilyViewBlock .family-sub-tab.active {
+  background-color: #FFFFFF;
+  color: #1E293B;
+  font-weight: 800;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* つぶやき入力バー（1行シンプル） */
+#homeFamilyViewBlock .family-simple-composer {
+  margin-bottom: 18px;
+}
+
+#homeFamilyViewBlock .family-chat-textarea {
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 14px;
+  background-color: #F8FAFC;
+  box-shadow: none;
+}
+
+#homeFamilyViewBlock .family-chat-textarea:focus {
+  border-color: #94A3B8;
+  background-color: #FFFFFF;
+}
+
+#homeFamilyViewBlock .btn-family-chat-send {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background-color: #1E2440;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+#homeFamilyViewBlock .btn-family-chat-send:hover {
+  background-color: #334155;
+  transform: none;
+}
+
+/* 吹き出しタイムライン（枠線・影なしのクリーン表示） */
+#homeFamilyViewBlock .family-chat-stream {
+  gap: 14px;
+}
+
+#homeFamilyViewBlock .chat-avatar-circle {
+  width: 34px;
+  height: 34px;
+  border: none;
+  box-shadow: none;
+  font-size: 18px;
+}
+
+#homeFamilyViewBlock .chat-avatar-circle.role-parent {
+  background-color: #EFF6FF;
+}
+
+#homeFamilyViewBlock .chat-avatar-circle.role-child {
+  background-color: #FDF2F8;
+}
+
+#homeFamilyViewBlock .chat-sender-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+#homeFamilyViewBlock .chat-send-time {
+  font-size: 11px;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+#homeFamilyViewBlock .btn-post-delete-icon {
+  background: transparent;
+  border: none;
+  color: #94A3B8;
+  font-size: 12px;
+  padding: 2px 4px;
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+#homeFamilyViewBlock .btn-post-delete-icon:hover {
+  opacity: 1;
+  color: #EF4444;
+}
+
+#homeFamilyViewBlock .chat-talk-bubble {
+  border: none;
+  box-shadow: none;
+  border-radius: 18px;
+  padding: 10px 14px;
+}
+
+#homeFamilyViewBlock .chat-talk-bubble.bubble-parent {
+  background-color: #EFF6FF;
+}
+
+#homeFamilyViewBlock .chat-talk-bubble.bubble-child {
+  background-color: #FDF2F8;
+}
+
+#homeFamilyViewBlock .chat-bubble-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1E293B;
+  line-height: 1.55;
+}
+
+#homeFamilyViewBlock .btn-chat-icon-only {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border: 1px solid #F1F5F9;
+  background-color: #FFFFFF;
+  color: #94A3B8;
+}
+
+#homeFamilyViewBlock .btn-chat-icon-only:hover {
+  transform: none;
+  border-color: #CBD5E1;
+  color: #475569;
+}
+
+#homeFamilyViewBlock .btn-chat-icon-only.liked {
+  background-color: #FFF1F2;
+  border-color: #FFE4E6;
+  color: #F43F5E;
+}
+
+#homeFamilyViewBlock .chat-reply-avatar {
+  border: none;
+  background-color: #F1F5F9;
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+
+#homeFamilyViewBlock .chat-reply-bubble {
+  border: 1px solid #F1F5F9;
+  background-color: #F8FAFC;
+  border-radius: 12px;
+  padding: 6px 10px;
+}
+
+#homeFamilyViewBlock .chat-inline-reply-box {
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 6px 8px;
+  box-shadow: none;
+}
+
+#homeFamilyViewBlock .chat-reply-input {
+  border: none;
+  background: transparent;
+  padding: 5px 8px;
+}
+
+#homeFamilyViewBlock .btn-chat-reply-send-icon {
+  border: none;
+  background-color: #1E2440;
+  color: #FFFFFF;
+  width: 30px;
+  height: 30px;
+}
+
+/* 足跡タブ（軽量チップ ＋ フラットな一覧リスト） */
+#homeFamilyViewBlock .family-footprint-filter-row {
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+#homeFamilyViewBlock .family-fp-filter-btn {
+  padding: 5px 14px;
+  border: 1px solid #E2E8F0;
+  background-color: #FFFFFF;
+  color: #64748B;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+#homeFamilyViewBlock .family-fp-filter-btn.active {
+  background-color: #1E2440;
+  border-color: #1E2440;
+  color: #FFFFFF;
+}
+
+#homeFamilyViewBlock .family-footprints-list {
+  gap: 0;
+  background-color: #FFFFFF;
+  border: 1px solid #F1F5F9;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+#homeFamilyViewBlock .family-footprint-item {
+  border: none;
+  border-bottom: 1px solid #F1F5F9;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: #FFFFFF;
+  padding: 12px 14px;
+  align-items: center;
+  gap: 11px;
+}
+
+#homeFamilyViewBlock .family-footprint-item:last-child {
+  border-bottom: none;
+}
+
+#homeFamilyViewBlock .family-fp-icon-circle {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+
+#homeFamilyViewBlock .family-fp-meta-row {
+  margin-bottom: 2px;
+  gap: 6px;
+}
+
+#homeFamilyViewBlock .family-fp-who {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1E293B;
+}
+
+#homeFamilyViewBlock .family-fp-time {
+  font-size: 11px;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+#homeFamilyViewBlock .family-fp-target {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #475569;
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+#homeFamilyViewBlock .family-fp-target.clickable {
+  color: #2563EB;
+  font-weight: 600;
+}
+
+#homeFamilyViewBlock .family-fp-detail-inline {
+  color: #94A3B8;
+  margin-left: 6px;
+  font-weight: 500;
+}
+
+#homeFamilyViewBlock .family-empty-card {
+  border: none;
+  background-color: #FFFFFF;
+  box-shadow: none;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+#homeFamilyViewBlock .family-empty-title {
+  color: #94A3B8;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 0;
+}
+
+
 
 
 
