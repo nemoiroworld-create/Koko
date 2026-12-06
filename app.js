@@ -2668,9 +2668,11 @@ function renderMypageFavorites() {
             🌐 公式HP ↗
           </a>
         ` : ''}
-        <button type="button" class="btn-compare-mypage btn-sm" onclick="goToCompareFromMypage('${school.school_id}')" style="white-space:nowrap;">
-          ⚖️ 他校と比較する
-        </button>
+        ${!isChild ? `
+          <button type="button" class="btn-compare-mypage btn-sm" onclick="goToCompareFromMypage('${school.school_id}')" style="white-space:nowrap;">
+            ⚖️ 他校と比較する
+          </button>
+        ` : ''}
       </div>
     `;
     container.appendChild(item);
@@ -4079,6 +4081,7 @@ function toggleModalFavorite(schoolId, btnEl) {
 let lastViewBeforeCompare = 'mypage';
 
 function goToCompareFromMypage(schoolId) {
+  if (currentUserMode === 'child') return;
   lastViewBeforeCompare = 'mypage';
   const school = SCHOOL_DATABASE.find(s => s.school_id === schoolId);
   if (!school) return;
