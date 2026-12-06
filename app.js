@@ -2255,10 +2255,24 @@ function ensureZukanEntries() {
 }
 
 function computeZukanTypeBadge(entries) {
+  // ★ 子どもの「2択×10問・全8タイプ学校スタイル診断」の結果を最優先で連動表示
+  const styleKey = AppSchema.child_profile && AppSchema.child_profile.style_type_key;
+  if (styleKey && typeof SCHOOL_STYLE_TYPES !== 'undefined' && SCHOOL_STYLE_TYPES[styleKey]) {
+    const t = SCHOOL_STYLE_TYPES[styleKey];
+    return {
+      icon: t.icon,
+      text: `あなたは「${t.title}」タイプ！`,
+      color: t.color,
+      lightBg: t.lightBg
+    };
+  }
+
   if (!entries || entries.length === 0) {
     return {
       icon: '🧭',
-      text: 'きになる学校を見つけて「マイ図鑑」をつくろう！'
+      text: '「学校スタイルしんだん」をすると、ここにキミのタイプが出るよ！',
+      color: '#D97706',
+      lightBg: '#FEF3C7'
     };
   }
   const scores = { blue: 0, green: 0, orange: 0, global: 0 };
@@ -2273,19 +2287,13 @@ function computeZukanTypeBadge(entries) {
     if (tag.includes('世界')) scores.global += 2;
   });
 
-  if (scores.global >= 2 && scores.global >= scores.blue) {
-    return { icon: '🌍', text: 'あなたは「せかいへはばたくグローバル」タイプ！' };
-  }
   if (scores.blue >= scores.green && scores.blue >= scores.orange) {
-    return { icon: '🔬', text: 'あなたは「ワクワク実験チャレンジャー」タイプ！' };
+    return { icon: '🚀', text: 'あなたは「ワクワク発明リーダー」タイプ！', color: '#2563EB', lightBg: '#EFF6FF' };
   }
   if (scores.green >= scores.blue && scores.green >= scores.orange) {
-    return { icon: '📚', text: 'あなたは「ひらめき文化クリエイター」タイプ！' };
+    return { icon: '🎨', text: 'あなたは「アイデア表現クリエイター」タイプ！', color: '#16A34A', lightBg: '#F0FDF4' };
   }
-  if (scores.orange > scores.blue && scores.orange > scores.green) {
-    return { icon: '⚽', text: 'あなたは「げんきいっぱいアクション」タイプ！' };
-  }
-  return { icon: '✨', text: 'あなたは「なんでも楽しむたんけんマスター」タイプ！' };
+  return { icon: '⚡', text: 'あなたは「全力アクション冒険家」タイプ！', color: '#EA580C', lightBg: '#FFF7ED' };
 }
 
 function openZukanTagSelectModal(schoolId) {
@@ -2419,10 +2427,18 @@ function renderFamilyZukan() {
   if (fillEl) fillEl.style.width = `${Math.round((Math.min(count, TOTAL_SLOTS) / TOTAL_SLOTS) * 100)}%`;
 
   const typeInfo = computeZukanTypeBadge(entries);
+  const typeBannerEl = document.getElementById('familyZukanTitleBanner');
   const typeIconEl = document.getElementById('familyZukanTypeIcon');
   const typeTextEl = document.getElementById('familyZukanTypeText');
   if (typeIconEl) typeIconEl.textContent = typeInfo.icon;
-  if (typeTextEl) typeTextEl.textContent = typeInfo.text;
+  if (typeTextEl) {
+    typeTextEl.textContent = typeInfo.text;
+    if (typeInfo.color) typeTextEl.style.color = typeInfo.color;
+  }
+  if (typeBannerEl && typeInfo.color && typeInfo.lightBg) {
+    typeBannerEl.style.backgroundColor = typeInfo.lightBg;
+    typeBannerEl.style.borderColor = typeInfo.color;
+  }
 
   let html = '';
   for (let i = 0; i < TOTAL_SLOTS; i++) {
@@ -5385,10 +5401,353 @@ function saveChildFreeComments() {
   };
 }
 
-function finishChildQuestionsAndSlideToResult() {
-  deriveInterestsFromFiveAnswers();
+// ==========================================
+// 完全オリジナル「2択×10問・全8タイプ学校スタイル診断」
+// ==========================================
+const SCHOOL_STYLE_QUESTIONS = [
+  {
+    num: 1,
+    axis: 1,
+    question: '休み時間にやりたいのはどっち？',
+    optionA: { emoji: '🔬', bg: '#DBEAFE', text: '実験や工作、読書にむちゅうになる' },
+    optionB: { emoji: '⚽', bg: '#FFEDD5', text: 'グラウンドや体育館で思いっきり動く' }
+  },
+  {
+    num: 2,
+    axis: 2,
+    question: '自由研究をするならどっちがワクワクする？',
+    optionA: { emoji: '🧭', bg: '#DBEAFE', text: 'テーマもやり方も、全部じぶんで決める！' },
+    optionB: { emoji: '🤝', bg: '#DCFCE7', text: '先生や友だちと相談しながら進める！' }
+  },
+  {
+    num: 3,
+    axis: 3,
+    question: '毎日すごすなら、どんな学校がいい？',
+    optionA: { emoji: '✨', bg: '#FEF3C7', text: '文化祭や体育祭がもりあがる元気な学校' },
+    optionB: { emoji: '📚', bg: '#DBEAFE', text: 'きれいな図書室や教室で、おちついてすごせる学校' }
+  },
+  {
+    num: 4,
+    axis: 1,
+    question: '学校の施設で一番うれしいのはどっち？',
+    optionA: { emoji: '💻', bg: '#DBEAFE', text: 'パソコンや実験道具がそろっている理科室' },
+    optionB: { emoji: '🏟️', bg: '#FFEDD5', text: '広いグラウンドやプール、体育館' }
+  },
+  {
+    num: 5,
+    axis: 2,
+    question: '授業のスタイルはどっちが好き？',
+    optionA: { emoji: '💡', bg: '#FEF3C7', text: '「なんでだろう？」とじぶんで調べて発表する授業' },
+    optionB: { emoji: '📝', bg: '#DCFCE7', text: '先生がわかりやすく教えてくれて、しっかり身につく授業' }
+  },
+  {
+    num: 6,
+    axis: 1,
+    question: '放課後にやってみたいのはどっち？',
+    optionA: { emoji: '🎨', bg: '#DCFCE7', text: '絵や音楽、プログラミングなどのものづくり' },
+    optionB: { emoji: '🏅', bg: '#FFEDD5', text: 'スポーツやチームで協力するクラブ活動' }
+  },
+  {
+    num: 7,
+    axis: 3,
+    question: '学校のルール（校則）はどうがいい？',
+    optionA: { emoji: '👕', bg: '#FFEDD5', text: '服装やもちものも、じぶんで考えられる自由な学校' },
+    optionB: { emoji: '🏫', bg: '#DBEAFE', text: 'しっかりしたルールがあって、安心してすごせる学校' }
+  },
+  {
+    num: 8,
+    axis: 1,
+    question: '修学旅行や校外学習で行きたいのはどっち？',
+    optionA: { emoji: '🏛️', bg: '#DBEAFE', text: '科学館や博物館、海外の文化にふれる旅' },
+    optionB: { emoji: '🏕️', bg: '#FFEDD5', text: 'キャンプやスポーツ体験など、体を動かす旅' }
+  },
+  {
+    num: 9,
+    axis: 2,
+    question: '友だちと何かをするとき、どっちが多い？',
+    optionA: { emoji: '🚀', bg: '#DBEAFE', text: '「これやろう！」とアイデアを出して引っ張る' },
+    optionB: { emoji: '🌟', bg: '#FEF3C7', text: 'みんなの意見を聞いて、協力してまとめる' }
+  },
+  {
+    num: 10,
+    axis: 3,
+    question: '中学校で一番楽しみにしたいことはどっち？',
+    optionA: { emoji: '🎉', bg: '#FEF3C7', text: 'たくさんの仲間とイベントや行事を成功させること！' },
+    optionB: { emoji: '🔍', bg: '#DCFCE7', text: 'じぶんの好きなこと・得意なことをとことん極めること！' }
+  }
+];
 
-  // 回答完了フラグを立ててマイページ・localStorageに保存
+const SCHOOL_STYLE_TYPES = {
+  'A-A-A': {
+    key: 'A-A-A',
+    icon: '🚀',
+    title: 'ワクワク発明リーダー',
+    color: '#2563EB',
+    lightBg: '#EFF6FF',
+    desc: 'じぶんでアイデアを出して、新しいことにどんどんちょうせんできるタイプ！実験やパソコン、自由なイベントがある学校だと毎日がワクワクするよ！',
+    recommendedIds: ['sch_hiroo', 'sch_shibushibu', 'sch_shibaura'],
+    interests: ['interest_science_space', 'interest_digital_tech', 'interest_crafting_making']
+  },
+  'A-A-B': {
+    key: 'A-A-B',
+    icon: '🔬',
+    title: 'じっくり研究博士',
+    color: '#2563EB',
+    lightBg: '#EFF6FF',
+    desc: 'すきなテーマを見つけて、とことん調べるのがとくいなタイプ！本格的な理科室や大きな図書館がある学校で、じぶんの「すき」をどんどん深めよう！',
+    recommendedIds: ['sch_oin', 'sch_hiroo', 'sch_shibaura'],
+    interests: ['interest_science_space', 'interest_reading_history', 'interest_puzzle_math']
+  },
+  'A-B-A': {
+    key: 'A-B-A',
+    icon: '🎨',
+    title: 'アイデア表現クリエイター',
+    color: '#16A34A',
+    lightBg: '#F0FDF4',
+    desc: 'ものづくりや表現がだいすきで、みんなと楽しく形にできるタイプ！文化祭や音楽・アート、パソコンの授業がさかんな学校にぴったりだよ！',
+    recommendedIds: ['sch_shibushibu', 'sch_azabu', 'sch_jg'],
+    interests: ['interest_arts_music', 'interest_crafting_making', 'interest_social_events']
+  },
+  'A-B-B': {
+    key: 'A-B-B',
+    icon: '📚',
+    title: 'コツコツ知識マスター',
+    color: '#16A34A',
+    lightBg: '#F0FDF4',
+    desc: 'おちついた場所で、先生や仲間といっしょにしっかり学ぶのが安心できるタイプ！ていねいな授業ときれいな図書室がある学校がぴったりだよ！',
+    recommendedIds: ['sch_oin', 'sch_futaba', 'sch_hiroo'],
+    interests: ['interest_reading_history', 'interest_puzzle_math', 'interest_science_space']
+  },
+  'B-A-A': {
+    key: 'B-A-A',
+    icon: '⚡',
+    title: '全力アクション冒険家',
+    color: '#EA580C',
+    lightBg: '#FFF7ED',
+    desc: '体を動かすことも行事もだいすき！じぶんの気持ちにまっすぐ進む元気なタイプ！グラウンドが広くて、行事や部活がもりあがる自由な学校がぴったりだよ！',
+    recommendedIds: ['sch_azabu', 'sch_kaisei', 'sch_shibushibu'],
+    interests: ['interest_sports_athletics', 'interest_social_events', 'interest_nature_biology']
+  },
+  'B-A-B': {
+    key: 'B-A-B',
+    icon: '🏕️',
+    title: 'マイペース自然派チャレンジャー',
+    color: '#EA580C',
+    lightBg: '#FFF7ED',
+    desc: '体を動かすことや体験がすきで、じぶんのペースでじっくり挑戦できるタイプ！自然や体験学習、ものづくりが充実した学校で楽しくすごせるよ！',
+    recommendedIds: ['sch_kaisei', 'sch_shibaura', 'sch_azabu'],
+    interests: ['interest_nature_biology', 'interest_sports_athletics', 'interest_crafting_making']
+  },
+  'B-B-A': {
+    key: 'B-B-A',
+    icon: '🏅',
+    title: 'チーム盛り上げキャプテン',
+    color: '#D97706',
+    lightBg: '#FFFBEB',
+    desc: 'みんなで力を合わせてイベントや部活を成功させるのが大好きなタイプ！チームワークがあたたかくて、学校行事がもりあがる学校がぴったりだよ！',
+    recommendedIds: ['sch_kaisei', 'sch_jg', 'sch_hiroo'],
+    interests: ['interest_sports_athletics', 'interest_social_events', 'interest_arts_music']
+  },
+  'B-B-B': {
+    key: 'B-B-B',
+    icon: '🤝',
+    title: 'やさしさ思いやりサポーター',
+    color: '#D97706',
+    lightBg: '#FFFBEB',
+    desc: '友だちや先生の気持ちを大切にできて、安心できる環境でチカラをのばせるタイプ！やさしい仲間としっかりしたサポートがある学校がぴったりだよ！',
+    recommendedIds: ['sch_futaba', 'sch_jg', 'sch_shibaura'],
+    interests: ['interest_social_events', 'interest_reading_history', 'interest_cooking_food']
+  }
+};
+
+let currentStyleQuestionIdx = 0; // 0〜9
+let styleQuizAnswers = new Array(10).fill(null);
+
+// 3軸判定ロジック（軸1: Q1,Q4,Q6,Q8で2対2同点時はQ1優先 / 軸2: Q2,Q5,Q9 / 軸3: Q3,Q7,Q10）
+function evaluateSchoolStyleType(answers) {
+  const ans = Array.isArray(answers) ? answers : [];
+  // 軸1（idx: 0, 3, 5, 7）
+  const ax1List = [ans[0], ans[3], ans[5], ans[7]];
+  const ax1A = ax1List.filter(v => v === 'A').length;
+  const ax1B = ax1List.filter(v => v === 'B').length;
+  const axis1 = ax1A === ax1B ? (ans[0] === 'B' ? 'B' : 'A') : (ax1A > ax1B ? 'A' : 'B');
+
+  // 軸2（idx: 1, 4, 8）
+  const ax2List = [ans[1], ans[4], ans[8]];
+  const ax2A = ax2List.filter(v => v === 'A').length;
+  const ax2B = ax2List.filter(v => v === 'B').length;
+  const axis2 = ax2A >= ax2B ? 'A' : 'B';
+
+  // 軸3（idx: 2, 6, 9）
+  const ax3List = [ans[2], ans[6], ans[9]];
+  const ax3A = ax3List.filter(v => v === 'A').length;
+  const ax3B = ax3List.filter(v => v === 'B').length;
+  const axis3 = ax3A >= ax3B ? 'A' : 'B';
+
+  const key = `${axis1}-${axis2}-${axis3}`;
+  return SCHOOL_STYLE_TYPES[key] || SCHOOL_STYLE_TYPES['A-A-A'];
+}
+
+function updateChildStyleProgress(idx, isDone = false) {
+  const stepText = document.getElementById('childProgressStepText');
+  const subTitle = document.getElementById('childProgressSubTitle');
+  const fillBar = document.getElementById('childProgressBarFill');
+  if (!stepText || !subTitle || !fillBar) return;
+
+  if (isDone) {
+    stepText.textContent = '🎉 はっけんかんりょう！';
+    subTitle.textContent = '全10もん クリア！';
+    fillBar.style.width = '100%';
+  } else {
+    const qNum = idx + 1;
+    const remaining = 10 - idx;
+    stepText.textContent = `あと ${remaining} もん！`;
+    subTitle.textContent = `全10もん中 ${qNum}もんめ`;
+    fillBar.style.width = `${Math.round((qNum / 10) * 100)}%`;
+  }
+}
+
+function renderChildStyleQuestion(idx, animDir = 'next') {
+  currentStyleQuestionIdx = Math.max(0, Math.min(9, idx));
+  const q = SCHOOL_STYLE_QUESTIONS[currentStyleQuestionIdx];
+  if (!q) return;
+
+  const quizSlide = document.getElementById('childStyleQuizSlide');
+  const resultSlide = document.getElementById('cSlideResult');
+  if (quizSlide) {
+    quizSlide.style.display = 'block';
+    quizSlide.classList.add('active');
+  }
+  if (resultSlide) {
+    resultSlide.style.display = 'none';
+    resultSlide.classList.remove('active');
+  }
+
+  const cardEl = document.getElementById('childStyleQuizCard');
+  const badgeEl = document.getElementById('childStyleQBadge');
+  const titleEl = document.getElementById('childStyleQTitle');
+  const choicesEl = document.getElementById('childStyleBinaryChoices');
+
+  if (badgeEl) {
+    badgeEl.textContent = q.num === 10 ? 'さいごの 1 もん！' : `だい ${q.num} もん`;
+    badgeEl.classList.toggle('final-q', q.num === 10);
+  }
+  if (titleEl) {
+    titleEl.textContent = q.question;
+  }
+
+  const prevAns = styleQuizAnswers[currentStyleQuestionIdx];
+  if (choicesEl) {
+    choicesEl.innerHTML = `
+      <button type="button" class="child-binary-card choice-a ${prevAns === 'A' ? 'active' : ''}"
+        onclick="selectChildStyleAnswer('A', this)">
+        <div class="binary-card-top">
+          <span class="binary-letter-pill letter-a">A</span>
+          <span class="binary-emoji-circle" style="background-color:${q.optionA.bg};">${q.optionA.emoji}</span>
+        </div>
+        <div class="binary-choice-text">${q.optionA.text}</div>
+      </button>
+
+      <div class="binary-or-divider">どっち？</div>
+
+      <button type="button" class="child-binary-card choice-b ${prevAns === 'B' ? 'active' : ''}"
+        onclick="selectChildStyleAnswer('B', this)">
+        <div class="binary-card-top">
+          <span class="binary-letter-pill letter-b">B</span>
+          <span class="binary-emoji-circle" style="background-color:${q.optionB.bg};">${q.optionB.emoji}</span>
+        </div>
+        <div class="binary-choice-text">${q.optionB.text}</div>
+      </button>
+    `;
+  }
+
+  if (cardEl) {
+    cardEl.classList.remove('quiz-slide-enter-next', 'quiz-slide-enter-prev');
+    void cardEl.offsetWidth;
+    cardEl.classList.add(animDir === 'prev' ? 'quiz-slide-enter-prev' : 'quiz-slide-enter-next');
+  }
+
+  updateChildStyleProgress(currentStyleQuestionIdx, false);
+}
+
+function selectChildStyleAnswer(choice, btnEl) {
+  if (childQuizAdvancing) return;
+  childQuizAdvancing = true;
+
+  styleQuizAnswers[currentStyleQuestionIdx] = choice;
+  if (!AppSchema.child_profile) AppSchema.child_profile = {};
+  AppSchema.child_profile.style_answers = [...styleQuizAnswers];
+
+  if (btnEl && btnEl.parentElement) {
+    btnEl.parentElement.querySelectorAll('.child-binary-card').forEach(b => {
+      b.classList.remove('active', 'tap-bounce');
+    });
+    btnEl.classList.add('active', 'tap-bounce');
+  }
+
+  setTimeout(() => {
+    childQuizAdvancing = false;
+    if (currentStyleQuestionIdx < SCHOOL_STYLE_QUESTIONS.length - 1) {
+      renderChildStyleQuestion(currentStyleQuestionIdx + 1, 'next');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      finishChildQuestionsAndSlideToResult();
+    }
+  }, 280);
+}
+
+function prevChildStyleQuestion() {
+  if (childQuizAdvancing) return;
+  if (currentStyleQuestionIdx === 0) {
+    returnFromChildFirstQuestion();
+  } else {
+    renderChildStyleQuestion(currentStyleQuestionIdx - 1, 'prev');
+  }
+}
+
+function getRecommendedSchoolsForStyleType(styleObj) {
+  const ids = (styleObj && styleObj.recommendedIds) || ['sch_hiroo', 'sch_shibushibu', 'sch_shibaura'];
+  const list = [];
+  ids.forEach(id => {
+    const found = SCHOOL_DATABASE.find(s => s.school_id === id);
+    if (found) list.push(found);
+  });
+  SCHOOL_DATABASE.forEach(s => {
+    if (list.length < 3 && !list.some(item => item.school_id === s.school_id)) {
+      list.push(s);
+    }
+  });
+  return list.slice(0, 3);
+}
+
+function renderChildStyleResultCard(styleObj) {
+  const cardEl = document.getElementById('childStyleResultTypeCard');
+  if (!cardEl || !styleObj) return;
+
+  cardEl.style.backgroundColor = styleObj.lightBg;
+  cardEl.style.borderColor = styleObj.color;
+  cardEl.innerHTML = `
+    <div class="style-result-eyebrow" style="background-color:${styleObj.color};">キミの学校スタイル</div>
+    <div class="style-result-icon-wrap" style="border-color:${styleObj.color};">
+      <span class="style-result-big-emoji">${styleObj.icon}</span>
+    </div>
+    <h2 class="style-result-title" style="color:${styleObj.color};">「${styleObj.title}」タイプ！</h2>
+    <p class="style-result-desc">${styleObj.desc}</p>
+  `;
+}
+
+function finishChildQuestionsAndSlideToResult() {
+  const resultType = evaluateSchoolStyleType(styleQuizAnswers);
+
+  if (!AppSchema.child_profile) AppSchema.child_profile = {};
+  AppSchema.child_profile.style_answers = [...styleQuizAnswers];
+  AppSchema.child_profile.style_type_key = resultType.key;
+  AppSchema.child_profile.interests = [...resultType.interests];
+  AppSchema.child_profile.moment = resultType.key.startsWith('A-A') ? 'moment_discovery' : (resultType.key.startsWith('A-B') ? 'moment_creation' : 'moment_collaboration');
+  AppSchema.child_profile.lifestyle = resultType.key.endsWith('-A') ? 'lifestyle_event_driven' : 'lifestyle_individual_focus';
+  AppSchema.child_profile.study = resultType.key.includes('-A-') ? 'study_hands_on' : 'study_lecture_expert';
+  AppSchema.child_profile.facility = resultType.key.startsWith('A') ? 'facility_maker_lab' : 'facility_sports_arena';
+  AppSchema.child_profile.relation = resultType.key.includes('-A-') ? 'relation_autonomous_trust' : 'relation_supportive_care';
   AppSchema.child_profile.is_completed = true;
   if (!AppSchema.child_avatar) {
     AppSchema.child_avatar = selectedChildRegAvatar || "👦";
@@ -5396,29 +5755,42 @@ function finishChildQuestionsAndSlideToResult() {
   saveAppStateToLocalStorage();
 
   executeSchoolMatching();
-  renderChildRecommendedSchools();
-  renderMypageChildProfile();
-  renderChildRegAvatarPicker();
+  renderChildStyleResultCard(resultType);
 
-  // 親子画面のタイムラインに「ワーククリア！」のポジティブなクリア通知を自動送信
-  if (typeof addFamilyClearNotice === 'function') {
-    addFamilyClearNotice({
-      noticeType: 'work_clear',
-      actionType: 'work_clear',
-      badgeIcon: '🎉',
-      title: 'すきを見つけるワーク クリア！'
-    });
+  // このタイプに合ったおすすめ学校カードを「図鑑にいれる！」付きで表示
+  const recContainer = document.getElementById('childRecommendedList');
+  if (recContainer) {
+    const recSchools = getRecommendedSchoolsForStyleType(resultType);
+    const prevMode = currentUserMode;
+    currentUserMode = 'child';
+    recContainer.innerHTML = recSchools.map((sch, idx) => renderStandardSchoolCardHtml(sch, {
+      rankInfo: { label: `おすすめ ${idx + 1}` },
+      matchScore: 98 - idx * 3
+    })).join('');
+    currentUserMode = prevMode;
   }
 
-  const currentEl = getChildSlideEl(childCurrentStep);
-  const nextEl = getChildSlideEl('result');
-  performSlideTransition(currentEl, nextEl, 'next', () => {
-    updateChildProgressIndicator(8);
-    triggerChildConfettiBurst();
-  });
+  renderMypageChildProfile();
+  renderChildRegAvatarPicker();
+  renderChildSchoolZukan();
+
+  const quizSlide = document.getElementById('childStyleQuizSlide');
+  const resultSlide = document.getElementById('cSlideResult');
+  if (quizSlide) {
+    quizSlide.style.display = 'none';
+    quizSlide.classList.remove('active');
+  }
+  if (resultSlide) {
+    resultSlide.style.display = 'block';
+    resultSlide.classList.add('active');
+  }
+
+  updateChildStyleProgress(9, true);
+  triggerChildConfettiBurst();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// マイページまたはホームから「1問1タップ・全5問」を開始（cSlide3＝だい1もん からスタート）
+// ホームやマイページから「2択×全10問」学校スタイル診断を開始
 function startChildQuestionEdit() {
   childQuizAdvancing = false;
   if (currentUserMode !== 'child') {
@@ -5426,37 +5798,17 @@ function startChildQuestionEdit() {
   }
   switchAppView('child');
 
-  // 全スライド非表示リセット
-  for (let i = 0; i <= 7; i++) {
-    const el = document.getElementById(`cSlide${i}`);
-    if (el) {
-      el.style.display = 'none';
-      el.classList.remove('active', 'slide-out-left', 'slide-out-right', 'slide-in-left', 'slide-in-right');
-    }
-  }
-  const resEl = document.getElementById('cSlideResult');
-  if (resEl) {
-    resEl.style.display = 'none';
-    resEl.classList.remove('active');
-  }
-
-  const firstSlide = document.getElementById('cSlide3');
-  if (firstSlide) {
-    firstSlide.style.display = 'block';
-    firstSlide.classList.add('active');
-  }
-  childCurrentStep = 3;
-  updateChildProgressIndicator(3);
-
-  if (!AppSchema.child_profile || !AppSchema.child_profile.is_completed) {
-    resetChildQuestionFormIfUncompleted();
+  if (AppSchema.child_profile && Array.isArray(AppSchema.child_profile.style_answers) && AppSchema.child_profile.style_answers.length === 10) {
+    styleQuizAnswers = [...AppSchema.child_profile.style_answers];
   } else {
-    syncChildQuestionChoices();
+    styleQuizAnswers = new Array(10).fill(null);
   }
 
   if (document.getElementById('cInputNickname')) {
     document.getElementById('cInputNickname').value = (AppSchema.child_name && AppSchema.child_name !== "お子さま") ? AppSchema.child_name : "";
   }
+
+  renderChildStyleQuestion(0, 'next');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -7154,24 +7506,11 @@ function setupReviewWizardUI(mode, targetPlan = null) {
           const view = document.getElementById('roleChildView');
           if (view) view.classList.add('active');
 
-          // アカウント登録をスキップし、すぐに1問1タップ・全5問の第1問（cSlide3）から開始
-          for (let i = 0; i <= 7; i++) {
-            const el = document.getElementById(`cSlide${i}`);
-            if (el) {
-              el.style.display = (i === 3) ? 'block' : 'none';
-              el.classList.toggle('active', i === 3);
-            }
-          }
-          const resEl = document.getElementById('cSlideResult');
-          if (resEl) {
-            resEl.style.display = 'none';
-            resEl.classList.remove('active');
-          }
-
-          childCurrentStep = 3;
-          updateChildProgressIndicator(3);
+          // アカウント登録をスキップし、すぐに「2択×全10問」学校スタイル診断の第1問から開始
+          styleQuizAnswers = new Array(10).fill(null);
           resetChildQuestionFormIfUncompleted();
           renderChildRegAvatarPicker();
+          renderChildStyleQuestion(0, 'next');
 
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -7460,6 +7799,8 @@ function setupReviewWizardUI(mode, targetPlan = null) {
         function loadDemoData() {
           if (confirm("💡 動作確認用のデモデータを読み込みますか？\n（保護者とお子さま双方のサンプル回答が入り、学校提案やAI会話提案、比較機能などをすぐにお試しいただけます）")) {
             AppSchema = JSON.parse(JSON.stringify(DEMO_SAMPLE_DATA));
+            AppSchema.child_profile.style_type_key = 'A-A-A';
+            AppSchema.child_profile.style_answers = ['A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A'];
             // 共有「マイ学校図鑑」のサンプル2校をセット
             AppSchema.school_zukan = [
               {

@@ -10457,6 +10457,198 @@ body,
   margin: 0;
 }
 
+/* ========================================================
+   2択×10問・全8タイプ学校スタイル診断（完全フラット単色UI）
+   ======================================================== */
+.child-binary-choice-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.child-binary-card {
+  width: 100%;
+  min-height: 116px;
+  padding: 16px 16px 18px;
+  border-radius: 22px;
+  border: 2.5px solid #E2E8F0;
+  background-color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-child);
+  transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.child-binary-card.choice-a:hover {
+  border-color: #2563EB;
+  background-color: #EFF6FF;
+}
+
+.child-binary-card.choice-b:hover {
+  border-color: #EA580C;
+  background-color: #FFF7ED;
+}
+
+.child-binary-card.choice-a.active {
+  border-color: #2563EB;
+  background-color: #DBEAFE;
+}
+
+.child-binary-card.choice-b.active {
+  border-color: #EA580C;
+  background-color: #FFEDD5;
+}
+
+.binary-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.binary-letter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+.binary-letter-pill.letter-a {
+  background-color: #2563EB;
+}
+
+.binary-letter-pill.letter-b {
+  background-color: #EA580C;
+}
+
+.binary-emoji-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.binary-choice-text {
+  font-size: 17px;
+  font-weight: 900;
+  color: #1E2440;
+  line-height: 1.45;
+}
+
+.binary-or-divider {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #94A3B8;
+  letter-spacing: 0.08em;
+  margin: -2px 0;
+}
+
+@keyframes quizEnterNext {
+  0% { opacity: 0; transform: translateX(22px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes quizEnterPrev {
+  0% { opacity: 0; transform: translateX(-22px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+.quiz-slide-enter-next {
+  animation: quizEnterNext 0.24s ease-out;
+}
+
+.quiz-slide-enter-prev {
+  animation: quizEnterPrev 0.24s ease-out;
+}
+
+/* 全8タイプ称号ヒーローカード */
+.child-style-result-type-card {
+  margin-top: 16px;
+  padding: 20px 16px 18px;
+  border-radius: 22px;
+  border: 2.5px solid #2563EB;
+  background-color: #EFF6FF;
+  text-align: center;
+}
+
+.style-result-eyebrow {
+  display: inline-block;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.style-result-icon-wrap {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 10px;
+  border-radius: 24px;
+  background-color: #FFFFFF;
+  border: 2.5px solid #2563EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.style-result-big-emoji {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.style-result-title {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.35;
+  margin: 0 0 10px;
+}
+
+.style-result-desc {
+  font-size: 14px;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1.65;
+  margin: 0;
+  text-align: left;
+  background-color: #FFFFFF;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.btn-go-family-zukan-from-result {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 999px;
+  background-color: #0EA5E9;
+  color: #FFFFFF;
+  font-family: var(--font-child);
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn-go-family-zukan-from-result:hover {
+  background-color: #0284C7;
+}
+
+
 
 
 
