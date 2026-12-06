@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700&family=Quicksand:wght@600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261206">
 </head>
 
 <body class="welcome-active">
@@ -1075,11 +1075,27 @@
               </h2>
 
               <div class="child-binary-choice-stack" id="childStyleBinaryChoices">
-                <!-- JavaScriptでA・Bの大きな2択カードを動的生成 -->
+                <button type="button" class="child-binary-card choice-a" onclick="selectChildStyleAnswer('A', this)">
+                  <div class="binary-card-top">
+                    <span class="binary-letter-pill letter-a">A</span>
+                    <span class="binary-emoji-circle" style="background-color:#DBEAFE;">🔬</span>
+                  </div>
+                  <div class="binary-choice-text">実験や工作、読書にむちゅうになる</div>
+                </button>
+
+                <div class="binary-or-divider">どっち？</div>
+
+                <button type="button" class="child-binary-card choice-b" onclick="selectChildStyleAnswer('B', this)">
+                  <div class="binary-card-top">
+                    <span class="binary-letter-pill letter-b">B</span>
+                    <span class="binary-emoji-circle" style="background-color:#FFEDD5;">⚽</span>
+                  </div>
+                  <div class="binary-choice-text">グラウンドや体育館で思いっきり動く</div>
+                </button>
               </div>
 
-              <div class="child-quiz-footer-nav">
-                <button type="button" class="btn-child-quiz-back" id="btnChildStyleBack"
+              <div class="child-quiz-footer-nav" id="childStyleFooterNav" style="display: none;">
+                <button type="button" class="btn-child-quiz-back" id="btnChildStyleBack" style="display: none;"
                   onclick="prevChildStyleQuestion()">← まえにもどる</button>
               </div>
             </div>
@@ -1681,8 +1697,8 @@
 
   </div>
 
-  <script src="nationwide_schools.js"></script>
-  <script src="app.js"></script>
+  <script src="nationwide_schools.js?v=20261206"></script>
+  <script src="app.js?v=20261206"></script>
 </body>
 
 </html>

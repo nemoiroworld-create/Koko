@@ -777,25 +777,31 @@ function switchAppView(viewName) {
     const view = document.getElementById('roleChildView');
     if (view) view.classList.add('active');
 
-    // すでに質問に回答完了している場合は、毎回再回答させず結果画面を表示
-    if (AppSchema.child_profile && AppSchema.child_profile.is_completed) {
-      for (let i = 0; i <= 7; i++) {
-        const el = document.getElementById(`cSlide${i}`);
-        if (el) {
-          el.style.display = 'none';
-          el.classList.remove('active', 'slide-out-left', 'slide-out-right', 'slide-in-left', 'slide-in-right');
-        }
+    // すでに診断が完了している場合は結果画面を表示、未完了なら第1問を表示
+    if (AppSchema.child_profile && AppSchema.child_profile.is_completed && AppSchema.child_profile.style_type_key) {
+      const quizSlide = document.getElementById('childStyleQuizSlide');
+      if (quizSlide) {
+        quizSlide.style.display = 'none';
+        quizSlide.classList.remove('active');
       }
       const resEl = document.getElementById('cSlideResult');
       if (resEl) {
         resEl.style.display = 'block';
         resEl.classList.add('active');
       }
-      updateChildProgressIndicator(8);
-      renderChildRecommendedSchools();
+      const styleObj = SCHOOL_STYLE_TYPES[AppSchema.child_profile.style_type_key] || SCHOOL_STYLE_TYPES['A-A-A'];
+      updateChildStyleProgress(9, true);
+      renderChildStyleResultCard(styleObj);
+      const recContainer = document.getElementById('childRecommendedList');
+      if (recContainer) {
+        const recSchools = getRecommendedSchoolsForStyleType(styleObj);
+        recContainer.innerHTML = recSchools.map((sch, idx) => renderStandardSchoolCardHtml(sch, {
+          rankInfo: { label: `おすすめ ${idx + 1}` },
+          matchScore: 98 - idx * 3
+        })).join('');
+      }
     } else {
-      renderInterestSelectionGrid();
-      syncChildQuestionChoices();
+      renderChildStyleQuestion(0, 'next');
     }
   } else if (viewName === 'compare') {
     const bNav = document.getElementById('bNavSearch');
@@ -5660,6 +5666,12 @@ function renderChildStyleQuestion(idx, animDir = 'next') {
       </button>
     `;
   }
+
+  const footerNavEl = document.getElementById('childStyleFooterNav');
+  const btnBackEl = document.getElementById('btnChildStyleBack');
+  const showBack = currentStyleQuestionIdx > 0;
+  if (footerNavEl) footerNavEl.style.display = showBack ? 'flex' : 'none';
+  if (btnBackEl) btnBackEl.style.display = showBack ? 'inline-flex' : 'none';
 
   if (cardEl) {
     cardEl.classList.remove('quiz-slide-enter-next', 'quiz-slide-enter-prev');
