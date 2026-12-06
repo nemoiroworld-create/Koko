@@ -10648,6 +10648,232 @@ body,
   background-color: #0284C7;
 }
 
+/* ========================================================
+   超シンプル「マイ学校図鑑」表面カード ＆ 詳細モーダル（完全フラット単色）
+   ======================================================== */
+.fz-card.filled.simple-surface {
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  min-height: 200px;
+  justify-content: flex-start;
+  gap: 0;
+  background-color: #FFFFFF;
+  transition: transform 0.14s ease;
+}
+
+.fz-card.filled.simple-surface:active {
+  transform: scale(0.97);
+}
+
+.fz-surface-illust-wrap {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  overflow: hidden;
+  border-bottom: 1.5px solid #E2E8F0;
+}
+
+.fz-num-pill.fz-num-overlay {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  background-color: #FFFFFF;
+  color: #1E2440;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+}
+
+.fz-surface-body {
+  padding: 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fz-card.simple-surface .fz-school-name {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #1E2440;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.fz-card.simple-surface .fz-child-tag-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background-color: #FAF8F5;
+  border: 1.5px solid #CBD5E1;
+  color: #1E2440;
+  align-self: flex-start;
+}
+
+.fz-card.simple-surface .fz-stamped-badges-row {
+  padding-top: 4px;
+  border-top: 1px dashed #E2E8F0;
+  margin-top: 2px;
+}
+
+/* 図鑑カードタップ時：詳細モーダル */
+.zukan-detail-modal-dialog {
+  max-width: 440px;
+  width: 94%;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 24px !important;
+  background-color: #FFFFFF !important;
+  border: 2px solid #E2E8F0 !important;
+  padding: 18px 16px 20px !important;
+}
+
+.zdm-hero-illust {
+  width: 100%;
+  height: 144px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid #E2E8F0;
+  margin-bottom: 14px;
+}
+
+.zdm-header-block {
+  margin-bottom: 16px;
+}
+
+.zdm-school-name {
+  font-size: 20px;
+  font-weight: 900;
+  color: #1E2440;
+  margin: 0 0 8px;
+  line-height: 1.3;
+}
+
+.zdm-child-tag-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zdm-child-tag-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.zdm-child-tag-badge {
+  display: inline-block;
+  background-color: #FEF3C7;
+  color: #92400E;
+  border: 1.5px solid #FCD34D;
+  font-size: 12.5px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.zdm-section-label {
+  font-size: 13px;
+  font-weight: 900;
+  color: #1E2440;
+  margin-bottom: 8px;
+}
+
+.zdm-points-section {
+  background-color: #FAF8F5;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.zdm-stamps-section {
+  background-color: #FFF5F8;
+  border: 1.5px solid #FBCFE8;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.zdm-stamps-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zdm-stamp-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid #FBCFE8;
+  background-color: #FFFFFF;
+  color: #1E2440;
+  font-family: var(--font-child);
+  font-size: 14.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.zdm-stamp-btn:hover {
+  border-color: #EC4899;
+  background-color: #FFF1F5;
+}
+
+.zdm-stamp-btn.active {
+  background-color: #EC4899;
+  border-color: #EC4899;
+  color: #FFFFFF;
+}
+
+.zdm-stamp-check {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.zdm-footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-zdm-more {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 999px;
+  border: 2px solid #1E2440;
+  background-color: #FFFFFF;
+  color: #1E2440;
+  font-family: var(--font-child);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-zdm-close {
+  min-width: 96px;
+  min-height: 46px;
+  border-radius: 999px;
+  border: none;
+  background-color: #1E2440;
+  color: #FFFFFF;
+  font-family: var(--font-child);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+
 
 
 

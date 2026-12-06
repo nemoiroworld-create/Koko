@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700&family=Quicksand:wght@600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261206">
+  <link rel="stylesheet" href="style.css?v=20261206_2">
 </head>
 
 <body class="welcome-active">
@@ -1684,6 +1684,18 @@
       </div>
     </div>
 
+    <!-- 親子共有：「マイ学校図鑑」カードタップ時の詳細モーダル（3つの推しポイント＋親ワンタップスタンプ） -->
+    <div id="zukanDetailModalOverlay" class="school-modal-overlay zukan-detail-modal-overlay"
+      onclick="if(event.target.id==='zukanDetailModalOverlay') closeZukanDetailModal()" style="display: none;"
+      role="dialog" aria-modal="true" aria-labelledby="zukanDetailModalTitle">
+      <div class="school-modal-dialog zukan-detail-modal-dialog">
+        <button type="button" class="btn-modal-close" onclick="closeZukanDetailModal()" aria-label="とじる">×</button>
+        <div id="zukanDetailModalBody" class="zukan-detail-modal-body">
+          <!-- JavaScriptで動的生成 -->
+        </div>
+      </div>
+    </div>
+
     <!-- 子ども向けごほうびミニトースト -->
     <div id="childRewardToast" class="child-reward-toast" aria-live="polite"></div>
 
@@ -1697,8 +1709,8 @@
 
   </div>
 
-  <script src="nationwide_schools.js?v=20261206"></script>
-  <script src="app.js?v=20261206"></script>
+  <script src="nationwide_schools.js?v=20261206_2"></script>
+  <script src="app.js?v=20261206_2"></script>
 </body>
 
 </html>

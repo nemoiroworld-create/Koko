@@ -1033,64 +1033,180 @@ function renderChildThreeStrengthsBoxHtml(school) {
 }
 
 // ==========================================
-// 子ども画面専用：学校キャンパスビジュアルバナー（フラット単色・グラデーションなし）
+// 学校の雰囲気別フラットイラストSVG（理科室・図書室・グラウンド・校舎／完全単色・グラデーションなし）
+// ==========================================
+function getSchoolIllustrationScene(school) {
+  const name = (school && school.name) || '';
+  if (name.includes('広尾') || name.includes('芝浦')) return 'lab';
+  if (name.includes('桜蔭') || name.includes('雙葉') || name.includes('渋谷教育')) return 'library';
+  if (name.includes('開成') || name.includes('麻布')) return 'ground';
+  return 'campus';
+}
+
+function renderSchoolThemeIllustrationSvg(school) {
+  const scene = getSchoolIllustrationScene(school);
+
+  // ① 理科室・実験ラボ
+  if (scene === 'lab') {
+    return `
+      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="180" fill="#DBEAFE" />
+        <!-- 大きな窓 -->
+        <rect x="28" y="18" width="120" height="72" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="4" />
+        <line x1="88" y1="18" x2="88" y2="90" stroke="#93C5FD" stroke-width="3" />
+        <!-- 黒板 -->
+        <rect x="172" y="18" width="196" height="74" rx="8" fill="#1E3A8A" stroke="#F59E0B" stroke-width="5" />
+        <circle cx="220" cy="52" r="14" fill="none" stroke="#93C5FD" stroke-width="3" />
+        <circle cx="220" cy="52" r="4" fill="#FDE047" />
+        <line x1="252" y1="42" x2="342" y2="42" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+        <line x1="252" y1="58" x2="322" y2="58" stroke="#93C5FD" stroke-width="4" stroke-linecap="round" />
+        <line x1="252" y1="74" x2="300" y2="74" stroke="#FDE047" stroke-width="4" stroke-linecap="round" />
+        <!-- 実験テーブル -->
+        <rect x="0" y="128" width="400" height="52" fill="#FFFFFF" />
+        <rect x="0" y="124" width="400" height="10" fill="#2563EB" />
+        <!-- 三角フラスコ（緑の液体） -->
+        <polygon points="96,86 116,86 132,124 80,124" fill="#FFFFFF" stroke="#1E293B" stroke-width="3" />
+        <polygon points="88,108 124,108 130,123 82,123" fill="#22C55E" />
+        <circle cx="102" cy="115" r="3" fill="#FFFFFF" />
+        <circle cx="111" cy="112" r="2.5" fill="#FFFFFF" />
+        <!-- 試験管スタンド（ピンク・黄・水色） -->
+        <rect x="164" y="92" width="12" height="32" rx="6" fill="#EC4899" stroke="#1E293B" stroke-width="2.5" />
+        <rect x="184" y="88" width="12" height="36" rx="6" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5" />
+        <rect x="204" y="94" width="12" height="30" rx="6" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5" />
+        <rect x="154" y="116" width="72" height="8" rx="3" fill="#92400E" />
+        <!-- 顕微鏡・パソコン -->
+        <rect x="268" y="86" width="64" height="38" rx="6" fill="#1E293B" />
+        <rect x="274" y="92" width="52" height="26" rx="3" fill="#38BDF8" />
+        <rect x="258" y="122" width="84" height="6" rx="3" fill="#64748B" />
+      </svg>
+    `;
+  }
+
+  // ② 図書室・本棚
+  if (scene === 'library') {
+    return `
+      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="180" fill="#FEF3C7" />
+        <!-- 左の本棚 -->
+        <rect x="22" y="18" width="112" height="114" rx="8" fill="#B45309" />
+        <rect x="30" y="28" width="96" height="42" fill="#FEF9C3" />
+        <rect x="30" y="78" width="96" height="44" fill="#FEF9C3" />
+        <!-- 本たち（上段） -->
+        <rect x="36" y="34" width="14" height="36" rx="2" fill="#EF4444" />
+        <rect x="52" y="38" width="12" height="32" rx="2" fill="#3B82F6" />
+        <rect x="66" y="32" width="16" height="38" rx="2" fill="#10B981" />
+        <rect x="84" y="36" width="14" height="34" rx="2" fill="#F59E0B" />
+        <rect x="100" y="34" width="18" height="36" rx="2" fill="#8B5CF6" />
+        <!-- 本たち（下段） -->
+        <rect x="36" y="84" width="16" height="38" rx="2" fill="#16A34A" />
+        <rect x="54" y="88" width="14" height="34" rx="2" fill="#EC4899" />
+        <rect x="70" y="84" width="14" height="38" rx="2" fill="#0EA5E9" />
+        <rect x="86" y="88" width="16" height="34" rx="2" fill="#F97316" />
+        <rect x="104" y="84" width="14" height="38" rx="2" fill="#2563EB" />
+        <!-- 大きな明るい窓 -->
+        <rect x="154" y="22" width="94" height="84" rx="10" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="5" />
+        <circle cx="182" cy="48" r="11" fill="#FDE047" />
+        <ellipse cx="218" cy="64" rx="18" ry="8" fill="#FFFFFF" />
+        <!-- 右の本棚 -->
+        <rect x="268" y="18" width="110" height="114" rx="8" fill="#B45309" />
+        <rect x="276" y="28" width="94" height="42" fill="#FEF9C3" />
+        <rect x="276" y="78" width="94" height="44" fill="#FEF9C3" />
+        <rect x="282" y="34" width="14" height="36" rx="2" fill="#0EA5E9" />
+        <rect x="298" y="36" width="16" height="34" rx="2" fill="#EC4899" />
+        <rect x="316" y="32" width="14" height="38" rx="2" fill="#F59E0B" />
+        <rect x="332" y="36" width="16" height="34" rx="2" fill="#10B981" />
+        <rect x="350" y="34" width="14" height="36" rx="2" fill="#6366F1" />
+        <rect x="282" y="86" width="18" height="36" rx="2" fill="#EF4444" />
+        <rect x="302" y="84" width="14" height="38" rx="2" fill="#2563EB" />
+        <rect x="318" y="88" width="16" height="34" rx="2" fill="#16A34A" />
+        <rect x="336" y="84" width="24" height="38" rx="2" fill="#F97316" />
+        <!-- 読書テーブル -->
+        <rect x="0" y="132" width="400" height="48" fill="#D97706" />
+        <rect x="148" y="114" width="104" height="22" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5" />
+        <line x1="200" y1="114" x2="200" y2="136" stroke="#94A3B8" stroke-width="2.5" />
+      </svg>
+    `;
+  }
+
+  // ③ 広いグラウンド・体育祭・芝生
+  if (scene === 'ground') {
+    return `
+      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="180" fill="#7DD3FC" />
+        <!-- 太陽と雲 -->
+        <circle cx="348" cy="34" r="18" fill="#FDE047" />
+        <ellipse cx="90" cy="34" rx="30" ry="11" fill="#FFFFFF" />
+        <ellipse cx="110" cy="30" rx="18" ry="9" fill="#FFFFFF" />
+        <!-- 万国旗（元気な行事） -->
+        <path d="M 10 22 Q 200 60 390 22" fill="none" stroke="#FFFFFF" stroke-width="2.5" />
+        <polygon points="70,35 84,37 76,50" fill="#EF4444" />
+        <polygon points="120,41 134,42 126,56" fill="#F59E0B" />
+        <polygon points="170,44 184,44 177,58" fill="#22C55E" />
+        <polygon points="220,44 234,43 227,57" fill="#3B82F6" />
+        <polygon points="270,40 284,38 278,52" fill="#EC4899" />
+        <!-- 奥の校舎シルエット -->
+        <rect x="115" y="64" width="170" height="44" rx="4" fill="#FFFFFF" />
+        <rect x="110" y="58" width="180" height="10" rx="3" fill="#EA580C" />
+        <rect x="132" y="76" width="22" height="16" rx="2" fill="#38BDF8" />
+        <rect x="166" y="76" width="22" height="16" rx="2" fill="#38BDF8" />
+        <rect x="212" y="76" width="22" height="16" rx="2" fill="#38BDF8" />
+        <rect x="246" y="76" width="22" height="16" rx="2" fill="#38BDF8" />
+        <!-- 広い緑のグラウンド -->
+        <rect x="0" y="106" width="400" height="74" fill="#22C55E" />
+        <!-- 陸上トラック -->
+        <ellipse cx="200" cy="154" rx="168" ry="34" fill="#F97316" stroke="#FFFFFF" stroke-width="3" />
+        <ellipse cx="200" cy="154" rx="126" ry="20" fill="#22C55E" stroke="#FFFFFF" stroke-width="2.5" />
+        <!-- サッカーゴールとボール -->
+        <rect x="28" y="92" width="44" height="24" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
+        <circle cx="196" cy="150" r="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2" />
+        <circle cx="196" cy="150" r="4" fill="#1E293B" />
+      </svg>
+    `;
+  }
+
+  // ④ 明るい校舎・中庭
+  return `
+    <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="180" fill="#BAE6FD" />
+      <g fill="#FFFFFF">
+        <ellipse cx="75" cy="34" rx="28" ry="10" />
+        <ellipse cx="320" cy="28" rx="24" ry="9" />
+      </g>
+      <!-- 校舎メイン -->
+      <rect x="82" y="64" width="236" height="90" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+      <polygon points="72,66 200,30 328,66" fill="#3B82F6" />
+      <!-- 時計台 -->
+      <circle cx="200" cy="52" r="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5" />
+      <line x1="200" y1="52" x2="200" y2="45" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" />
+      <line x1="200" y1="52" x2="206" y2="54" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" />
+      <!-- 窓 -->
+      <rect x="104" y="82" width="32" height="24" rx="4" fill="#38BDF8" />
+      <rect x="148" y="82" width="32" height="24" rx="4" fill="#38BDF8" />
+      <rect x="220" y="82" width="32" height="24" rx="4" fill="#38BDF8" />
+      <rect x="264" y="82" width="32" height="24" rx="4" fill="#38BDF8" />
+      <rect x="104" y="116" width="32" height="24" rx="4" fill="#38BDF8" />
+      <rect x="264" y="116" width="32" height="24" rx="4" fill="#38BDF8" />
+      <!-- 入口 -->
+      <rect x="180" y="116" width="40" height="38" rx="6" fill="#F59E0B" />
+      <!-- 緑の中庭と木々 -->
+      <rect x="0" y="150" width="400" height="30" fill="#86EFAC" />
+      <circle cx="34" cy="138" r="28" fill="#22C55E" />
+      <circle cx="364" cy="136" r="30" fill="#16A34A" />
+    </svg>
+  `;
+}
+
+// ==========================================
+// 子ども画面専用：学校ビジュアルバナー（雰囲気別イラスト＋図鑑にいれる！ボタン）
 // ==========================================
 function renderChildCampusVisualBanner(school, height = '148px', options = {}) {
   if (!school) return '';
   const heartActive = school.is_favorite ? 'active' : '';
   const showFloatingHeart = !!options.showFloatingHeart;
 
-  const idStr = school.school_id || school.name || 'koko';
-  let hash = 0;
-  for (let i = 0; i < idStr.length; i++) hash = (hash * 31 + idStr.charCodeAt(i)) % 360;
-  const skyFlat = hash % 2 === 0 ? '#BAE6FD' : '#BFDBFE';
-  const roofColor = hash % 3 === 0 ? '#64748B' : (hash % 3 === 1 ? '#475569' : '#3B82F6');
-
   return `
-    <div class="school-campus-visual-banner" style="height:${height}; position:relative; border-radius:18px; overflow:hidden; background-color:${skyFlat}; border: 1px solid #E2E8F0;">
-      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block;" xmlns="http://www.w3.org/2000/svg">
-        <!-- 雲 -->
-        <g fill="#FFFFFF" opacity="0.85">
-          <ellipse cx="75" cy="36" rx="28" ry="11" />
-          <ellipse cx="92" cy="33" rx="18" ry="9" />
-          <ellipse cx="310" cy="28" rx="24" ry="9" />
-        </g>
-        <!-- 遠くの木々 -->
-        <ellipse cx="45" cy="152" rx="55" ry="26" fill="#86EFAC" />
-        <ellipse cx="355" cy="148" rx="65" ry="30" fill="#4ADE80" />
-        <!-- 校舎メイン棟 -->
-        <polygon points="75,155 75,82 215,52 215,155" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
-        <polygon points="215,155 215,52 325,78 325,155" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1.5" />
-        <!-- 屋根ライン -->
-        <polygon points="70,82 215,47 215,55 70,88" fill="${roofColor}" />
-        <polygon points="215,47 330,75 330,82 215,55" fill="#334155" />
-        <!-- ガラス窓（左面） -->
-        <g fill="#38BDF8" opacity="0.65">
-          <polygon points="90,94 125,87 125,103 90,109" />
-          <polygon points="135,85 170,78 170,95 135,101" />
-          <polygon points="180,76 205,71 205,89 180,93" />
-          <polygon points="90,118 125,112 125,128 90,133" />
-          <polygon points="135,110 170,104 170,121 135,126" />
-          <polygon points="180,102 205,98 205,115 180,119" />
-        </g>
-        <!-- ガラス窓（右面） -->
-        <g fill="#0284C7" opacity="0.55">
-          <polygon points="228,72 265,80 265,98 228,90" />
-          <polygon points="275,82 310,90 310,106 275,99" />
-          <polygon points="228,100 265,107 265,124 228,118" />
-          <polygon points="275,109 310,115 310,131 275,125" />
-        </g>
-        <!-- エントランス -->
-        <rect x="188" y="128" width="24" height="27" rx="3" fill="#0F172A" opacity="0.7" />
-        <!-- 校庭・芝生 -->
-        <rect x="0" y="152" width="400" height="28" fill="#86EFAC" />
-        <!-- 手前の緑豊かな木々 -->
-        <circle cx="28" cy="142" r="28" fill="#22C55E" />
-        <circle cx="52" cy="150" r="22" fill="#16A34A" />
-        <circle cx="355" cy="132" r="34" fill="#16A34A" />
-        <circle cx="325" cy="146" r="24" fill="#22C55E" />
-        <circle cx="382" cy="145" r="26" fill="#15803D" />
-      </svg>
+    <div class="school-campus-visual-banner" style="height:${height}; position:relative; border-radius:18px; overflow:hidden; background-color:#BAE6FD; border: 1px solid #E2E8F0;">
+      ${renderSchoolThemeIllustrationSvg(school)}
       ${showFloatingHeart ? `
         <button type="button" class="btn-floating-card-heart child-zukan-fav-pill ${heartActive}" data-school-zukan-btn="${school.school_id}" onclick="event.stopPropagation(); openZukanTagSelectModal('${school.school_id}');" title="マイ学校図鑑にいれる" aria-label="図鑑にいれる！">
           <span class="fav-pill-txt">${school.is_favorite ? '✓ 図鑑いり！' : '📖 図鑑にいれる！'}</span>
@@ -2126,12 +2242,10 @@ function showChildRewardToast(message) {
 const ZUKAN_REASON_TAGS = [
   '🔬 じっけんが楽しそう',
   '📚 図書室がすごい',
-  '🏫 校舎がきれい',
-  '🎉 行事がもりあがる',
-  '⚽ 部活が楽しそう',
-  '🌍 世界とつながれそう',
-  '😄 先輩や先生がやさしそう',
-  '💻 パソコン・ロボがすごそう'
+  '⚽ グラウンドが広い',
+  '🎨 ものづくりができる',
+  '✨ 行事がもりあがる',
+  '🏫 校舎がきれい'
 ];
 
 const ZUKAN_PARENT_STAMPS = [
@@ -2393,6 +2507,90 @@ function removeCurrentModalSchoolFromZukan() {
   showChildRewardToast('図鑑からはずしたよ');
 }
 
+let activeZukanDetailSchoolId = null;
+
+function openZukanDetailModal(schoolId) {
+  const school = SCHOOL_DATABASE.find(s => s.school_id === schoolId);
+  if (!school) return;
+  const entries = ensureZukanEntries();
+  const entry = entries.find(e => e.school_id === schoolId);
+  if (!entry) return;
+
+  activeZukanDetailSchoolId = schoolId;
+  renderZukanDetailModalBody(school, entry);
+
+  const overlay = document.getElementById('zukanDetailModalOverlay');
+  if (overlay) overlay.style.display = 'flex';
+}
+
+function closeZukanDetailModal() {
+  const overlay = document.getElementById('zukanDetailModalOverlay');
+  if (overlay) overlay.style.display = 'none';
+  activeZukanDetailSchoolId = null;
+}
+
+function renderZukanDetailModalBody(school, entry) {
+  const body = document.getElementById('zukanDetailModalBody');
+  if (!body || !school || !entry) return;
+
+  const theme = getSchoolZukanTheme(school);
+  const points = getChildThreeVisualStrengths(school);
+  const stamps = Array.isArray(entry.stamps) ? entry.stamps : [];
+
+  body.innerHTML = `
+    <div class="zdm-hero-illust">
+      ${renderSchoolThemeIllustrationSvg(school)}
+    </div>
+
+    <div class="zdm-header-block">
+      <h3 class="zdm-school-name" id="zukanDetailModalTitle">${escapeFamilyHtml(school.name)}</h3>
+      <div class="zdm-child-tag-row">
+        <span class="zdm-child-tag-label">気になった理由：</span>
+        <span class="zdm-child-tag-badge">${escapeFamilyHtml(entry.tag || theme.defaultTag)}</span>
+      </div>
+    </div>
+
+    <!-- 3つの推しポイント（アイコン＋短いフレーズ） -->
+    <div class="zdm-points-section">
+      <div class="zdm-section-label">✦ この学校の3つの推しポイント</div>
+      <div class="child-daily-life-list">
+        ${points.map(pt => `
+          <div class="child-daily-life-row">
+            <span class="child-daily-life-emoji" style="background-color:${pt.bg || '#E0F2FE'};">${pt.emoji}</span>
+            <span class="child-daily-life-text">${pt.label}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- おうちの方からのワンタップスタンプ -->
+    <div class="zdm-stamps-section">
+      <div class="zdm-section-label">💬 おうちの人からのワンタップスタンプ</div>
+      <div class="zdm-stamps-grid">
+        ${ZUKAN_PARENT_STAMPS.map(st => {
+          const isActive = stamps.includes(st);
+          return `
+            <button type="button" class="zdm-stamp-btn ${isActive ? 'active' : ''}"
+              onclick="toggleFamilyZukanStamp('${school.school_id}', '${st.replace(/'/g, "\\'")}', event)">
+              <span>${escapeFamilyHtml(st)}</span>
+              ${isActive ? '<span class="zdm-stamp-check">✓</span>' : ''}
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="zdm-footer-actions">
+      <button type="button" class="btn-zdm-more" onclick="closeZukanDetailModal(); openSchoolDetailScreen('${school.school_id}');">
+        🏫 もっとくわしくみる
+      </button>
+      <button type="button" class="btn-zdm-close" onclick="closeZukanDetailModal()">
+        とじる
+      </button>
+    </div>
+  `;
+}
+
 function toggleFamilyZukanStamp(schoolId, stampLabel, ev) {
   if (ev) ev.stopPropagation();
   const entries = ensureZukanEntries();
@@ -2409,6 +2607,11 @@ function toggleFamilyZukanStamp(schoolId, stampLabel, ev) {
   }
   saveAppStateToLocalStorage();
   renderFamilyZukan();
+
+  if (activeZukanDetailSchoolId === schoolId) {
+    const sch = SCHOOL_DATABASE.find(s => s.school_id === schoolId);
+    if (sch) renderZukanDetailModalBody(sch, entry);
+  }
 }
 
 function openSearchFromFamilyZukan() {
@@ -2462,34 +2665,20 @@ function renderFamilyZukan() {
         </div>
       ` : '';
 
-      const stampBtnsHtml = `
-        <div class="fz-parent-stamps-bar">
-          ${ZUKAN_PARENT_STAMPS.map(st => {
-            const active = stamps.includes(st);
-            return `
-              <button type="button" class="fz-stamp-btn ${active ? 'active' : ''}"
-                onclick="toggleFamilyZukanStamp('${sch.school_id}', '${st.replace(/'/g, "\\'")}', event)">
-                ${escapeFamilyHtml(st)}
-              </button>
-            `;
-          }).join('')}
-        </div>
-      `;
-
+      // 登録済みカード表面（超シンプル4要素：①イメージイラスト ②学校名 ③気になるタグ1個 ④親スタンプバッジ）
       html += `
-        <div class="fz-card filled theme-${theme.theme}">
-          <div class="fz-card-clickable-top" onclick="openSchoolDetailScreen('${sch.school_id}')">
-            <div class="fz-card-top-meta">
-              <span class="fz-num-pill">${numStr}</span>
-              <span class="fz-theme-emoji">${theme.emoji}</span>
-            </div>
-            <h3 class="fz-school-name">${escapeFamilyHtml(theme.shortName)}</h3>
-            <p class="fz-catch-copy">${escapeFamilyHtml(theme.catchCopy)}</p>
-            <div class="fz-child-tag-pill">${escapeFamilyHtml(entry.tag || theme.defaultTag)}</div>
+        <button type="button" class="fz-card filled simple-surface theme-${theme.theme}"
+          onclick="openZukanDetailModal('${sch.school_id}')">
+          <div class="fz-surface-illust-wrap">
+            ${renderSchoolThemeIllustrationSvg(sch)}
+            <span class="fz-num-pill fz-num-overlay">${numStr}</span>
           </div>
-          ${stampedBadgesHtml}
-          ${stampBtnsHtml}
-        </div>
+          <div class="fz-surface-body">
+            <h3 class="fz-school-name">${escapeFamilyHtml(theme.shortName)}</h3>
+            <div class="fz-child-tag-pill">${escapeFamilyHtml(entry.tag || theme.defaultTag)}</div>
+            ${stampedBadgesHtml}
+          </div>
+        </button>
       `;
     } else {
       html += `
@@ -2512,35 +2701,31 @@ function renderParentZukanConversationHint() {
   if (entries.length === 0) {
     box.innerHTML = `
       <div class="parent-zukan-hint-empty">
-        <p class="pzh-empty-text">まだ「マイ学校図鑑」に学校がありません。<br>お子さまが気になる学校を図鑑に入れると、今夜の食卓で話せるヒントが1つここに届きます。</p>
+        <p class="pzh-empty-text">まだ「マイ学校図鑑」に学校がありません。<br>お子さまが気になる学校を図鑑に入れると、今夜の食卓での会話ヒントが1つここに届きます。</p>
       </div>
     `;
     return;
   }
 
-  // 最新の登録校（または最後の1校）をもとにシンプルな会話ヒントを1つ生成
+  // 最新の登録校＆子どもが選んだ気になるタグをもとにシンプルな会話ヒントを1つ生成
   const latest = entries[entries.length - 1];
   const school = SCHOOL_DATABASE.find(s => s.school_id === latest.school_id);
   const schoolName = school ? school.name : '気になる学校';
   const tag = latest.tag || '気になるポイント';
 
-  let questionPhrase = `「${schoolName}のどんなところが楽しそうに見えた？」`;
+  let askText = `「${schoolName}のどんなところが楽しそうに見えた？」`;
   if (tag.includes('じっけん')) {
-    questionPhrase = `「${schoolName}の理科室で、どんな実験をやってみたい？」`;
+    askText = '「どんな実験をしてみたい？」';
   } else if (tag.includes('図書室')) {
-    questionPhrase = `「${schoolName}の大きな図書室で、どんな本を読んでみたい？」`;
-  } else if (tag.includes('校舎')) {
-    questionPhrase = `「${schoolName}の校舎、今度いっしょに見に行ってみようか？」`;
+    askText = '「大きな図書室で、どんな本を読んでみたい？」';
+  } else if (tag.includes('グラウンド') || tag.includes('部活')) {
+    askText = '「広いグラウンドで、どんなスポーツや部活をやってみたい？」';
+  } else if (tag.includes('ものづくり') || tag.includes('パソコン')) {
+    askText = '「ものづくりやパソコンで、どんな作品を作ってみたい？」';
   } else if (tag.includes('行事')) {
-    questionPhrase = `「${schoolName}の文化祭や行事、どんな出し物を見てみたい？」`;
-  } else if (tag.includes('部活')) {
-    questionPhrase = `「${schoolName}に入ったら、どの部活に入ってみたい？」`;
-  } else if (tag.includes('世界')) {
-    questionPhrase = `「${schoolName}で外国のことばや文化を学べたら楽しそうだね、どこの国に興味ある？」`;
-  } else if (tag.includes('先輩') || tag.includes('先生')) {
-    questionPhrase = `「${schoolName}の先輩や先生に、説明会で聞いてみたいことはある？」`;
-  } else if (tag.includes('パソコン') || tag.includes('ロボ')) {
-    questionPhrase = `「${schoolName}のパソコンやロボットで、どんなものを作ってみたい？」`;
+    askText = '「文化祭や行事で、どんな出し物を見てみたい？」';
+  } else if (tag.includes('校舎')) {
+    askText = '「きれいな校舎、今度いっしょに見に行ってみようか？」';
   }
 
   box.innerHTML = `
@@ -2549,8 +2734,10 @@ function renderParentZukanConversationHint() {
         <span class="pzh-school-pill">📖 ${escapeFamilyHtml(schoolName)}</span>
         <span class="pzh-tag-pill">${escapeFamilyHtml(tag)}</span>
       </div>
-      <p class="pzh-question-bubble">${escapeFamilyHtml(questionPhrase)}</p>
-      <p class="pzh-sub-tip">※お子さまが選んだ「気になるタグ」から作った、今夜の食卓のひとことヒントです。</p>
+      <p class="pzh-question-bubble">
+        「${escapeFamilyHtml(tag)}」というタグがついています。<br>
+        <strong>${escapeFamilyHtml(askText)}</strong>と聞いてみましょう。
+      </p>
     </div>
   `;
 }
