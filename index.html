@@ -4,1713 +4,358 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>中学受験支援サービス - ここがいいノート</title>
-  <meta name="description" content="「ここでいい」から、「ここがいい」へ。自分にぴったりの学校を見つけて、「行きたい」と思える未来へ。中学受験サポートアプリ Koko*">
+  <title>Koko - 「ここでいい」から、「ここがいい」へ。</title>
+  <meta name="description" content="学校見学のふりかえりを通して、親子で「ここがいい！」をみつける中学受験サポートアプリ Koko">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700&family=Quicksand:wght@600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261206_2">
+  <link rel="stylesheet" href="style.css?v=20261212">
 </head>
 
-<body class="welcome-active">
-  <div id="app" class="app-container">
+<body>
+  <div class="app-shell">
 
-    <!-- グローバルヘッダー (Koko* スマホ向けブランドバー & モード切替) -->
-    <header class="global-header">
-      <div class="header-inner">
-        <div class="brand-group" onclick="onHeaderBrandClick()">
-          <div class="koko-logo-mark">
-            <img src="assets/images/koko_logo.png" alt="Koko ✦" class="koko-header-logo-img">
-          </div>
-          <div class="brand-text-block">
-            <div class="koko-catchphrase">「ここでいい」から、「ここがいい」へ。</div>
-          </div>
-        </div>
-        <div class="header-right-badges"></div>
+    <!-- ========================================================
+         グローバルヘッダー（ブランド ＆ 2画面切り替えタブのみ）
+         ======================================================== -->
+    <header class="app-header">
+      <div class="header-brand-row">
+        <img src="assets/images/koko_logo.png" alt="Koko" class="header-logo-img">
+        <span class="header-catchphrase">「ここでいい」から、「ここがいい」へ。</span>
       </div>
-      <!-- 保護者画面 ⇄ 子ども画面 ⇄ 親子画面 切り替えピルバー -->
-      <div class="user-mode-switcher-bar">
-        <button type="button" class="mode-pill-toggle active" id="btnModeParent" onclick="switchUserMode('parent')">
-          <span class="mode-bullet">✦</span> 保護者画面
+
+      <!-- 2画面切り替えタブ（子ども画面 ⇄ 保護者画面） -->
+      <nav class="mode-switch-bar" role="tablist" aria-label="画面の切り替え">
+        <button type="button" class="mode-switch-btn active" id="tabModeChild" role="tab" aria-selected="true"
+          onclick="switchMainMode('child')">
+          <span>🧒 子ども画面</span>
         </button>
-        <button type="button" class="mode-pill-toggle" id="btnModeChild" onclick="switchUserMode('child')">
-          <span class="mode-bullet">✦</span> 子ども画面
+        <button type="button" class="mode-switch-btn" id="tabModeParent" role="tab" aria-selected="false"
+          onclick="switchMainMode('parent')">
+          <span>👩 保護者画面</span>
+          <span class="mode-unread-dot" id="parentReviewCountBadge" style="display: none;">0</span>
         </button>
-        <button type="button" class="mode-pill-toggle" id="btnModeFamily" onclick="switchUserMode('family')">
-          <span class="mode-bullet">✦</span> 親子画面
-        </button>
-      </div>
+      </nav>
     </header>
 
-    <main class="app-main-content">
+    <main class="app-main">
 
       <!-- ========================================================
-           0-0. ウェルカム・トップ画面（ブランド導入）
+           1. 🧒 子ども画面（①診断でさがす ＋ ②見学のふりかえり）
            ======================================================== -->
-      <section id="roleWelcomeView" class="role-view active">
-        <div class="welcome-firstview">
-          <div class="welcome-hero-content">
-            <div class="welcome-logo-box">
-              <img src="assets/images/koko_logo.png" alt="Koko ✦" class="welcome-hero-logo-img">
-            </div>
-            <h1 class="welcome-subtitle">「ここでいい」から、「ここがいい」へ。</h1>
+      <section id="childScreen" class="main-screen active" aria-label="子ども画面">
 
-            <!-- メインの入り口：だれが使いますか？ -->
-            <div class="welcome-role-entry-box">
-              <p class="welcome-role-entry-title">だれが使いますか？</p>
-              <div class="welcome-role-choice-grid">
-                <button type="button" class="welcome-role-choice-btn role-child-entry" id="btnWelcomeStartChild"
-                  onclick="startAppFromWelcome('child')">
-                  <span class="welcome-role-emoji">👦</span>
-                  <span class="welcome-role-label">子ども</span>
-                  <span class="welcome-role-sub">すきなことから学校をさがす</span>
-                </button>
-                <button type="button" class="welcome-role-choice-btn role-parent-entry" id="btnWelcomeStartParent"
-                  onclick="startAppFromWelcome('parent')">
-                  <span class="welcome-role-emoji">👩</span>
-                  <span class="welcome-role-label">保護者</span>
-                  <span class="welcome-role-sub">通学や希望の条件を設定する</span>
+        <!-- 子ども画面内サブタブ -->
+        <div class="child-sub-tabs" role="tablist">
+          <button type="button" class="child-sub-tab active" id="childTabDiscover"
+            onclick="switchChildTab('discover')">
+            <span>🔍 診断でさがす</span>
+          </button>
+          <button type="button" class="child-sub-tab" id="childTabReviews"
+            onclick="switchChildTab('reviews')">
+            <span>📝 ふりかえりリスト</span>
+            <span class="sub-tab-count" id="childListCountPill">0</span>
+          </button>
+        </div>
+
+        <!-- ----------------------------------------
+             機能A：2択×10問の学校タイプ診断 ＆ おすすめ学校
+             ---------------------------------------- -->
+        <div id="childDiscoverPane" class="child-pane active">
+
+          <!-- A-1. 診断スタート導入カード（未診断時） -->
+          <div id="childQuizIntroBox" class="card-flat child-hero-card">
+            <div class="child-hero-img-wrap">
+              <img src="assets/images/child_hero_kids.jpg" alt="学校タイプしんだん" class="child-hero-img">
+            </div>
+            <h1 class="child-hero-title">キミにぴったりの学校タイプを見つけよう！</h1>
+            <p class="child-hero-desc">2たくの質問に10もん答えるだけで、キミに合う学校がわかるよ。</p>
+            <button type="button" class="btn-child-primary large" onclick="startStyleQuiz()">
+              <span>★ 学校タイプしんだんを はじめる</span>
+            </button>
+          </div>
+
+          <!-- A-2. 2択×全10問 質問ステージ -->
+          <div id="childQuizStageBox" style="display: none;">
+            <div class="card-flat quiz-progress-card">
+              <div class="quiz-progress-top">
+                <span class="quiz-remain-badge" id="quizRemainBadge">あと 10 もん！</span>
+                <span class="quiz-step-label" id="quizStepLabel">全10もん中 1もんめ</span>
+              </div>
+              <div class="quiz-progress-rail">
+                <div class="quiz-progress-fill" id="quizProgressFill" style="width: 10%;"></div>
+              </div>
+            </div>
+
+            <div class="card-flat quiz-question-card" id="quizQuestionCard">
+              <span class="quiz-q-num-pill" id="quizQNumPill">だい 1 もん</span>
+              <h2 class="quiz-question-title" id="quizQuestionTitle">休み時間にやりたいのはどっち？</h2>
+
+              <div class="quiz-binary-stack" id="quizBinaryStack">
+                <!-- JavaScriptでA・Bの大きな2択カードを描画 -->
+              </div>
+
+              <div class="quiz-footer-row" id="quizFooterRow" style="display: none;">
+                <button type="button" class="btn-quiz-back" id="btnQuizBack" onclick="prevStyleQuestion()">
+                  ← まえにもどる
                 </button>
               </div>
-              <p class="prototype-notice-text" style="margin-top: 16px;">※現在は首都圏の代表8校で体験できるテスト版です</p>
+            </div>
+          </div>
+
+          <!-- A-3. 診断結果（全8タイプ称号）＋ おすすめ学校一覧 -->
+          <div id="childResultAndSchoolsBox" style="display: none;">
+            <!-- お祝いスタンプ＆タイプ結果カード -->
+            <div class="card-flat style-result-shell" id="childStyleResultShell">
+              <div class="confetti-layer" id="quizConfettiLayer" aria-hidden="true"></div>
+              <div class="clear-banner-row" id="quizClearBanner" style="display: none;">
+                <span class="clear-stamp-pill">🎉 はっけんかんりょう！</span>
+              </div>
+              <div id="childStyleResultBody">
+                <!-- JavaScriptで全8タイプの称号・アイコン・解説を描画 -->
+              </div>
+              <button type="button" class="btn-retry-quiz" onclick="startStyleQuiz()">
+                🔄 もういちど しんだんする
+              </button>
+            </div>
+
+            <!-- おすすめ学校一覧 -->
+            <div class="section-head-row">
+              <h2 class="section-title-child">🏫 キミにおすすめの学校</h2>
+              <span class="filter-active-note" id="childFilterNote" style="display: none;">おうちの人の条件つき</span>
+            </div>
+            <p class="prototype-note">※現在は首都圏の代表8校で体験できるテスト版です</p>
+
+            <div class="school-cards-stack" id="childRecommendedSchoolsList">
+              <!-- JavaScriptで動的生成 -->
+            </div>
+          </div>
+
+          <!-- 未診断時でもすぐ学校を一覧で見られるエリア -->
+          <div id="childBrowseAllBox">
+            <div class="section-head-row" style="margin-top: 22px;">
+              <h2 class="section-title-child">🏫 いろんな学校をのぞいてみよう</h2>
+            </div>
+            <p class="prototype-note">※現在は首都圏の代表8校で体験できるテスト版です</p>
+            <div class="school-cards-stack" id="childAllSchoolsList">
+              <!-- JavaScriptで動的生成 -->
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- ========================================================
-           0-1. ホーム画面（保護者画面 ⇄ 子ども画面 で切り替え）
-           ======================================================== -->
-      <section id="roleHomeView" class="role-view">
-
-        <!-- ==========================================
-             A. 保護者画面のホーム（おうちの方の条件設定 ＆ AI会話提案）
-             ========================================== -->
-        <div id="homeParentViewBlock" class="home-mode-block active">
-          <!-- 親向けウェルカムカード（おうちの方の条件設定） -->
-          <div class="koko-hero-opening-card compact-hero">
-            <div class="hero-logo-large">
-              <img src="assets/images/koko_logo.png" alt="Koko ✦" class="koko-hero-logo-img">
+        <!-- ----------------------------------------
+             機能B：学校見学のふりかえり（メイン機能）
+             ---------------------------------------- -->
+        <div id="childReviewsPane" class="child-pane" style="display: none;">
+          <!-- B-1. ふりかえりリスト一覧 -->
+          <div id="childReviewListView">
+            <div class="section-head-row">
+              <h2 class="section-title-child">📝 ふりかえりリスト</h2>
+              <span class="list-sub-hint">タップして感想を書こう！</span>
             </div>
-            <h1 class="hero-catch-title">おうちの方の条件設定</h1>
-            <div class="hero-quick-actions-row">
-              <button type="button" class="btn-retro-action-pill" onclick="switchAppView('mypage')">
-                ✎ マイページで条件を編集する
+            <div class="review-list-stack" id="childSavedSchoolsList">
+              <!-- JavaScriptで動的生成 -->
+            </div>
+          </div>
+
+          <!-- B-2. 1分で書ける！学校見学ふりかえり入力画面 -->
+          <div id="childReviewFormView" style="display: none;">
+            <button type="button" class="btn-back-list" onclick="closeChildReviewForm()">
+              ← リストにもどる
+            </button>
+
+            <div class="card-flat review-form-card">
+              <div class="review-form-school-head" id="reviewFormSchoolHead">
+                <!-- 学校イラスト＋学校名 -->
+              </div>
+
+              <!-- 項目1：ワクワク度（1タップ選択） -->
+              <div class="review-form-block">
+                <label class="review-form-label">1. 行ってみて どうだった？（ワクワク度）</label>
+                <div class="wakuwaku-grid" id="wakuwakuChoiceGrid">
+                  <button type="button" class="wakuwaku-btn" data-level="1" onclick="selectWakuwakuLevel(1, this)">
+                    <span class="wakuwaku-stars">★</span>
+                    <span class="wakuwaku-text">まあまあ</span>
+                  </button>
+                  <button type="button" class="wakuwaku-btn" data-level="2" onclick="selectWakuwakuLevel(2, this)">
+                    <span class="wakuwaku-stars">★★</span>
+                    <span class="wakuwaku-text">いいかも！</span>
+                  </button>
+                  <button type="button" class="wakuwaku-btn active" data-level="3" onclick="selectWakuwakuLevel(3, this)">
+                    <span class="wakuwaku-stars">★★★</span>
+                    <span class="wakuwaku-text">絶対ここがいい！</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 項目2：一番「ここがいい！」と思ったところ（複数選択） -->
+              <div class="review-form-block">
+                <label class="review-form-label">2. 一番「ここがいい！」と思ったところは？（いくつでもOK）</label>
+                <div class="good-points-grid" id="goodPointsChoiceGrid">
+                  <button type="button" class="good-point-btn" data-tag="🔬 じっけん・授業が楽しそう"
+                    onclick="toggleGoodPointTag(this)">
+                    <span class="gp-emoji">🔬</span>
+                    <span class="gp-label">じっけん・授業が楽しそう</span>
+                  </button>
+                  <button type="button" class="good-point-btn" data-tag="🏫 校舎・図書室がすごい"
+                    onclick="toggleGoodPointTag(this)">
+                    <span class="gp-emoji">🏫</span>
+                    <span class="gp-label">校舎・図書室がすごい</span>
+                  </button>
+                  <button type="button" class="good-point-btn" data-tag="✨ せんぱい・先生のふんいきが良い"
+                    onclick="toggleGoodPointTag(this)">
+                    <span class="gp-emoji">✨</span>
+                    <span class="gp-label">せんぱい・先生のふんいきが良い</span>
+                  </button>
+                  <button type="button" class="good-point-btn" data-tag="🎨 部活や行事がもりあがりそう"
+                    onclick="toggleGoodPointTag(this)">
+                    <span class="gp-emoji">🎨</span>
+                    <span class="gp-label">部活や行事がもりあがりそう</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 項目3：ひとことメモ（テキスト入力） -->
+              <div class="review-form-block">
+                <label class="review-form-label" for="reviewMemoInput">3. ひとことメモ（かきたい人だけ）</label>
+                <textarea id="reviewMemoInput" class="review-memo-textarea" rows="3"
+                  placeholder="例：理科室の3Dプリンターがすごかった！"></textarea>
+              </div>
+
+              <!-- 記録して共有する！ボタン -->
+              <button type="button" class="btn-child-primary large" onclick="submitChildReview()">
+                ✨ 記録して共有する！
               </button>
             </div>
           </div>
-
-          <!-- マイ学校図鑑連動：今夜の食卓での会話ヒント（1つシンプル表示） -->
-          <div class="home-section-card parent-zukan-hint-card" id="parentZukanConvoHintCard">
-            <div class="home-section-header" style="margin-bottom: 10px;">
-              <div class="section-title-wrap">
-                <span class="section-sub-badge badge-accent">TABLE TALK</span>
-                <h2 class="home-section-title">🍽️ 今夜の食卓での会話ヒント</h2>
-              </div>
-              <button type="button" class="btn-link-action" onclick="switchUserMode('family')">マイ図鑑を見る &gt;</button>
-            </div>
-            <div id="parentZukanConvoHintBox" class="parent-zukan-hint-body">
-              <!-- JavaScriptで1つのシンプルな会話ヒントを動的生成 -->
-            </div>
-          </div>
-
-          <!-- 1. AIによる会話の提案 ＆ 要約まとめカード -->
-          <div class="home-section-card ai-summary-highlight-card">
-            <div class="home-section-header">
-              <div class="section-title-wrap">
-                <span class="section-sub-badge badge-accent">AI ADVISOR</span>
-                <h2 class="home-section-title">AIによる要約 ＆ 会話の提案</h2>
-              </div>
-            </div>
-            <!-- AI要約サマリー -->
-            <div class="ai-summary-content-box" id="aiParentSummaryContent">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-            <!-- 今夜の食卓で聞いてみよう！会話の提案 -->
-            <div class="ai-conversation-box">
-              <h3 class="conversation-box-title">今夜の食卓で聞いてみよう！</h3>
-              <ul class="conversation-prompts-list" id="aiConversationPromptsList">
-                <!-- JavaScriptで動的生成 -->
-              </ul>
-            </div>
-          </div>
-
-          <!-- 2. 子どもの興味関心のまとめカード -->
-          <div class="home-section-card">
-            <div class="home-section-header">
-              <div class="section-title-wrap">
-                <span class="section-sub-badge">CHILD INSIGHT</span>
-                <h2 class="home-section-title">お子さまの興味関心まとめ</h2>
-              </div>
-              <button type="button" class="btn-link-action" onclick="switchAppView('mypage')">編集 &gt;</button>
-            </div>
-            <div class="parent-summary-interests-box" id="parentSummaryChildInterests">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-          </div>
-
-          <!-- 3. 気になっている学校（検討リスト） -->
-          <div class="home-section-card">
-            <div class="home-section-header">
-              <div class="section-title-wrap">
-                <span class="section-sub-badge">FAVORITES</span>
-                <h2 class="home-section-title">お子さまが気になっている学校</h2>
-              </div>
-              <button type="button" class="btn-link-action" onclick="switchAppView('search')">探す &gt;</button>
-            </div>
-            <div class="parent-summary-schools-grid" id="parentSummaryFavoriteSchools">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-          </div>
         </div>
-
-        <!-- ==========================================
-             B. 子ども画面のホーム（画像準拠：大きくわかりやすいビジュアルUI）
-             ========================================== -->
-        <div id="homeChildViewBlock" class="home-mode-block child-friendly-home" style="display: none;">
-          <!-- 子ども向けイラスト付きヒーローバナー -->
-          <div class="child-visual-hero-card">
-            <div class="child-hero-illust-stage">
-              <img src="assets/images/child_hero_kids.jpg" alt="じぶんの「すき」を見つける" class="child-hero-kids-img">
-            </div>
-            <button type="button" class="btn-child-find-like-pill" onclick="startChildQuestionEdit()">
-              <span class="star-icon-gold">★</span>
-              <span>学校スタイルしんだん（全10もん）</span>
-            </button>
-          </div>
-
-          <!-- 親子共有「マイ学校図鑑」へのショートカットバナー -->
-          <button type="button" class="child-zukan-shortcut-card" id="childZukanSection"
-            onclick="switchUserMode('family')">
-            <div class="child-zukan-shortcut-left">
-              <span class="child-zukan-shortcut-icon">📖</span>
-              <div>
-                <div class="child-zukan-shortcut-title">マイ学校図鑑をみる</div>
-                <div class="child-zukan-shortcut-sub" id="childZukanRemainingText">あと 6校 あつめよう！</div>
-              </div>
-            </div>
-            <div class="child-zukan-shortcut-right">
-              <span class="child-zukan-shortcut-count" id="childZukanCountText">0 / 6 校</span>
-              <span class="child-zukan-shortcut-arrow">▶</span>
-            </div>
-          </button>
-
-          <!-- セクション1：おすすめの学校（大きく見やすいカード） -->
-          <div class="child-clean-section">
-            <div class="child-clean-section-header">
-              <h2 class="child-clean-section-title">おすすめの学校</h2>
-              <button type="button" class="btn-child-see-all" onclick="switchAppView('search')">すべて見る &gt;</button>
-            </div>
-            <div class="child-visual-schools-list" id="homeRecommendedSchoolsContainer">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-          </div>
-
-          <!-- セクション2：AI ADVISOR おすすめのポイント（ロボット＆3つの大きなアイコンカード） -->
-          <div class="child-clean-section" id="childHomeAiAdvisorSection">
-            <div class="child-ai-section-head">
-              <span class="child-ai-advisor-pill">AI ADVISOR</span>
-              <h2 class="child-clean-section-title">おすすめのポイント</h2>
-            </div>
-            <div id="childHomeAiPointsContainer">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-          </div>
-
-          <!-- セクション3：他にもこんな学校がありますよ！ -->
-          <div class="child-clean-section">
-            <div class="child-clean-section-header">
-              <h2 class="child-clean-section-title">ほかにもこんな学校があるよ</h2>
-              <button type="button" class="btn-child-see-all" onclick="switchAppView('search')">探す &gt;</button>
-            </div>
-            <div class="child-visual-schools-list" id="homeInterestAlternativeContainer">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-          </div>
-        </div>
-
-        <!-- ==========================================
-             C. 親子画面（メイン機能：共有「マイ学校図鑑」）
-             ========================================== -->
-        <div id="homeFamilyViewBlock" class="home-mode-block family-zukan-home" style="display: none;">
-          <!-- 上部ヘッダー：タイトル ＆ 〇/6 校はっけん！バッジ -->
-          <div class="family-zukan-hero-header">
-            <div class="family-zukan-title-row">
-              <h1 class="family-zukan-main-title">📖 マイ学校図鑑</h1>
-              <span class="family-zukan-found-badge" id="familyZukanCountBadge">0 / 6 校はっけん！</span>
-            </div>
-            <div class="family-zukan-progress-rail">
-              <div class="family-zukan-progress-fill" id="familyZukanProgressFill" style="width: 0%;"></div>
-            </div>
-
-            <!-- 集めた学校の傾向に応じた称号バナー -->
-            <div class="family-zukan-type-banner" id="familyZukanTitleBanner">
-              <span class="zukan-type-icon" id="familyZukanTypeIcon">🧭</span>
-              <span class="zukan-type-text" id="familyZukanTypeText">きになる学校を見つけて「マイ図鑑」をつくろう！</span>
-            </div>
-          </div>
-
-          <!-- 2列×3行（全6枠：No.01〜No.06）の共有マイ学校図鑑グリッド -->
-          <div class="family-zukan-grid" id="familyZukanGrid">
-            <!-- JavaScriptで全6枠を動的生成 -->
-          </div>
-        </div>
-
       </section>
 
       <!-- ========================================================
-           0-2. 学校を探す画面（一覧・検索フィルター）
+           2. 👩 保護者画面（子どもの「ここがいい！」を受け取る）
            ======================================================== -->
-      <!-- ========================================================
-           0-2. 学校を探す画面（単語検索・一言レコメンド付き）
-           ======================================================== -->
-      <section id="roleSchoolSearchView" class="role-view">
-        <div class="screen-sub-header">
-          <button type="button" class="btn-back-icon" onclick="switchAppView('home')">&lt;</button>
-          <h2 class="screen-title">学校を探す</h2>
-          <span style="width: 32px;"></span>
-        </div>
+      <section id="parentScreen" class="main-screen" style="display: none;" aria-label="保護者画面">
 
-        <p class="prototype-notice-text search-prototype-notice">※現在は首都圏の代表8校で体験できるテスト版です</p>
-
-        <!-- 単語から探す検索ボックス -->
-        <div class="search-keyword-container">
-          <div class="search-input-wrapper">
-            <span class="search-input-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </span>
-            <input type="text" id="schoolSearchKeywordInput" class="keyword-search-field"
-              placeholder="単語で探す（例：理科、英語、のびのび、渋谷、部活...）" oninput="handleKeywordSearch(this.value)">
-            <button type="button" class="btn-clear-keyword" id="btnClearKeyword" onclick="clearKeywordSearch()"
-              style="display: none;">×</button>
-          </div>
-          <!-- クイック絞り込みタグ -->
-          <div class="quick-tags-scroll-row">
-            <button type="button" class="quick-tag-chip active" onclick="filterByQuickTag('all', this)">すべて</button>
-            <button type="button" class="quick-tag-chip favorite-filter-chip" onclick="filterByFavorite(this)">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--koko-pink)" stroke="var(--koko-pink)"
-                stroke-width="2" style="vertical-align: -1px; margin-right: 3px;">
-                <path
-                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-              </svg>いいねした学校
-            </button>
-            <button type="button" class="quick-tag-chip" onclick="filterByQuickTag('のびのび', this)">#のびのび</button>
-            <button type="button" class="quick-tag-chip" onclick="filterByQuickTag('理科', this)">#理科・実験</button>
-            <button type="button" class="quick-tag-chip" onclick="filterByQuickTag('英語', this)">#英語・国際</button>
-            <button type="button" class="quick-tag-chip" onclick="filterByQuickTag('部活動', this)">#部活盛ん</button>
-            <button type="button" class="quick-tag-chip" onclick="filterByQuickTag('自由', this)">#自由な校風</button>
-            <button type="button" class="quick-tag-chip" onclick="filterByQuickTag('ICT', this)">#デジタル・ICT</button>
-          </div>
-        </div>
-
-        <!-- 検索結果件数バー -->
-        <div class="search-result-count-bar">
-          <span id="searchResultCountText">表示中: 8校</span>
-        </div>
-
-        <!-- 学校リストカード一覧（一言レコメンドつき） -->
-        <div class="school-search-list-container" id="schoolSearchListCards">
+        <!-- 子どもの診断タイプサマリー（診断済みなら表示） -->
+        <div id="parentChildTypeSummary" class="card-flat parent-type-summary" style="display: none;">
           <!-- JavaScriptで動的生成 -->
         </div>
-      </section>
 
-      <!-- ========================================================
-           0-3. 比較する画面（2校横並び比較テーブル）
-           ======================================================== -->
-      <section id="roleCompareView" class="role-view">
-        <div class="screen-sub-header">
-          <button type="button" class="btn-back-icon" onclick="returnFromCompareView()">&lt;</button>
-          <h2 class="screen-title">比較する</h2>
-          <span style="width: 32px;"></span>
-        </div>
-
-        <!-- 比較カード・テーブル -->
-        <div class="card-surface compare-table-card">
-          <div class="compare-header-row">
-            <div class="compare-school-col">
-              <div class="compare-school-thumb">
-                <span class="school-thumb-icon">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--koko-pink)"
-                    stroke-width="2">
-                    <path d="M3 21h18" />
-                    <path d="M5 21V7l7-4 7 4v14" />
-                    <path d="M9 10h1" />
-                    <path d="M14 10h1" />
-                    <path d="M9 14h1" />
-                    <path d="M14 14h1" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="compare-school-name" id="cmpSchoolName1">渋谷教育学園渋谷中学校</h3>
-              <span class="compare-school-badge">共学 ・ 普通科</span>
-            </div>
-            <div class="compare-vs-badge">VS</div>
-            <div class="compare-school-col">
-              <div class="compare-school-thumb">
-                <span class="school-thumb-icon">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--koko-green)"
-                    stroke-width="2">
-                    <path d="M3 21h18" />
-                    <path d="M5 21V7l7-4 7 4v14" />
-                    <path d="M9 10h1" />
-                    <path d="M14 10h1" />
-                    <path d="M9 14h1" />
-                    <path d="M14 14h1" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="compare-school-name" id="cmpSchoolName2">広尾学園中学校</h3>
-              <span class="compare-school-badge">共学 ・ 医進/インター/本科</span>
-            </div>
-          </div>
-
-          <div class="compare-table-wrap">
-            <table class="koko-compare-table">
-              <tbody>
-                <tr>
-                  <th scope="row">偏差値</th>
-                  <td class="td-val highlight" id="cmpDev1">58</td>
-                  <td class="td-val" id="cmpDev2">62</td>
-                </tr>
-                <tr>
-                  <th scope="row">学費（年間）</th>
-                  <td class="td-val" id="cmpTuition1">約80万円</td>
-                  <td class="td-val highlight" id="cmpTuition2">約72万円</td>
-                </tr>
-                <tr>
-                  <th scope="row">通学時間</th>
-                  <td class="td-val" id="cmpTime1">約40分</td>
-                  <td class="td-val highlight" id="cmpTime2">約30分</td>
-                </tr>
-                <tr>
-                  <th scope="row">校風</th>
-                  <td class="td-val" id="cmpVibe1">のびのび</td>
-                  <td class="td-val" id="cmpVibe2">しっかり</td>
-                </tr>
-                <tr>
-                  <th scope="row">部活動</th>
-                  <td class="td-val" id="cmpClub1">充実</td>
-                  <td class="td-val" id="cmpClub2">盛ん</td>
-                </tr>
-                <tr>
-                  <th scope="row">進学実績</th>
-                  <td class="td-val" id="cmpRecord1">◎</td>
-                  <td class="td-val" id="cmpRecord2">◎</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="compare-action-footer">
-            <button type="button" class="btn-solid-parent pill-btn" onclick="openCompareDetailModal()">
-              もっと詳しく見る
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================================
-           1. 保護者画面（1画面1問 シュッとスライド進行）
-           ======================================================== -->
-      <section id="roleParentView" class="role-view">
-
-        <!-- 条件入力ステージ（1画面1問ウィザード・質問だけが表示される専用画面） -->
-        <div id="parentSubInputView" class="p-sub-view active">
-
-          <!-- 上部ナビゲーションバー（マイページへ戻る） -->
-          <div class="wizard-top-nav-bar"
-            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <button type="button" class="btn-subtle-pill" onclick="switchAppView('mypage')"
-              style="font-size: 13px; font-weight: 700; background: #FFF; border: 2px solid var(--koko-blue-main); box-shadow: 2px 2px 0px var(--koko-blue-main); color: var(--koko-blue-main); padding: 6px 14px; border-radius: 9999px; cursor: pointer; display: flex; align-items: center; gap: 4px;">
-              <span>&lt;</span> マイページに戻る
-            </button>
-            <span style="font-size: 12px; font-weight: 700; color: #64748B;">保護者・条件設定</span>
-          </div>
-
-          <!-- 親プログレスインジケーター -->
-          <div class="wizard-progress-card parent-progress">
-            <div class="wizard-progress-text">
-              <span id="parentProgressStepText">質問 1 / 10</span>
-              <span id="parentProgressSubTitle">保護者様のお名前</span>
-            </div>
-            <div class="progress-bar-rail">
-              <div class="progress-bar-active parent-fill" id="parentProgressBarFill" style="width: 10%;"></div>
-            </div>
-          </div>
-
-          <!-- スライド質問コンテナ（シュッとアニメーションする親ステージ） -->
-          <div class="wizard-viewport" id="parentWizardViewport">
-
-            <!-- 親問1：保護者アカウント登録（名前・アイコン設定） -->
-            <div id="pSlide1" class="question-slide active">
-              <div class="card-surface single-focus-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                  <span class="badge-phase">アカウント登録</span>
-                  <button type="button" class="btn-outline btn-sm" onclick="loadDemoData()"
-                    style="padding: 4px 12px; font-size: 11px; color: var(--koko-blue-main); border: 2px solid var(--koko-blue-main); box-shadow: 2px 2px 0px var(--koko-blue-main); background: #FFF8EE; font-weight: 700; border-radius: 20px; cursor: pointer;">
-                    💡 デモデータで体験する
-                  </button>
-                </div>
-                <h2 class="slide-question-title text-parent">保護者様のアカウント設定</h2>
-                <p class="prototype-notice-text" style="margin: -4px 0 14px; text-align: left;">※現在は首都圏の代表8校で体験できるテスト版です</p>
-
-                <!-- アイコン設定 -->
-                <div class="onboarding-avatar-card">
-                  <span class="edit-field-label" style="margin-bottom: 8px;">アイコンを選んでください</span>
-                  <div class="onboarding-avatar-preview" id="parentRegAvatarPreview">
-                    <span id="parentRegAvatarEmoji">👤</span>
-                  </div>
-                  <div class="avatar-selection-grid" id="parentRegAvatarPickerGrid">
-                    <!-- JavaScriptで動的生成 -->
-                  </div>
-                </div>
-
-                <!-- お名前入力 -->
-                <div class="slide-input-wrap">
-                  <label for="pInputParentName"
-                    style="display:block; font-size:14px; font-weight:800; color:var(--text-main); margin-bottom:6px;">
-                    保護者様のお名前（ニックネーム）
-                  </label>
-                  <input type="text" id="pInputParentName" class="input-field large-input" value=""
-                    placeholder="例：お母さん、お父さん、ニックネーム" autofocus>
-                </div>
-
-                <div class="slide-actions-bar" style="margin-top: 24px;">
-                  <button type="button" class="btn-solid-parent pill-btn large-pill" onclick="nextParentSlide(2)"
-                    style="width: 100%; justify-content: center; font-size: 15px;">
-                    おうちの方の条件設定に進む →
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親問2：自宅住所（市区町村）＆最寄り駅（自転車・徒歩通学対応） -->
-            <div id="pSlide2" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase">質問 2 / 10</span>
-                <h2 class="slide-question-title text-parent">ご自宅の住所（市区町村）と最寄り駅はどこですか？</h2>
-
-                <div class="slide-input-wrap">
-                  <div style="margin-bottom: 16px;">
-                    <label for="pInputAddress"
-                      style="display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; color: #1E293B;">
-                      🏠 ご自宅の住所（市区町村）
-                    </label>
-                    <input type="text" id="pInputAddress" class="input-field large-input" value=""
-                      placeholder="例：茨城県土浦市、東京都世田谷区、横浜市" oninput="handleAddressStationInput()">
-                  </div>
-                  <div>
-                    <label for="pInputStation"
-                      style="display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; color: #1E293B;">
-                      🚉 自宅の最寄り駅
-                    </label>
-                    <input type="text" id="pInputStation" class="input-field large-input" value=""
-                      placeholder="例：荒川沖駅、土浦駅、渋谷駅、吉祥寺駅" oninput="handleAddressStationInput()">
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(1)">← 前に戻る</button>
-                  <button type="button" class="btn-solid-parent" onclick="nextParentSlide(3)">次へ進む</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親問3：通学時間の上限（30〜120分、5分刻み） -->
-            <div id="pSlide3" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase">質問 3 / 10</span>
-                <h2 class="slide-question-title text-parent">通学時間の上限はどのくらいですか？</h2>
-
-                <div class="slide-input-wrap">
-                  <div class="slider-display-box" id="commuteDisplayBox">
-                    <span class="slider-large-val text-parent" id="valCommuteDisplay">60分</span>
-                    <span class="slider-note text-parent-muted" id="commuteDisplayNote">片道の上限時間</span>
-                  </div>
-                  <input type="range" id="pInputCommute" min="30" max="120" step="5" value="60"
-                    class="range-slider-parent" oninput="updateCommuteSlider(this.value)">
-                  <div class="range-ticks" id="commuteRangeTicks">
-                    <span>30分</span>
-                    <span>60分</span>
-                    <span>90分</span>
-                    <span>120分</span>
-                  </div>
-
-                  <!-- 通学時間にこだわらない（上限なし）ボタン -->
-                  <div style="text-align: center; margin-top: 14px;">
-                    <button type="button" id="btnCommuteAny" class="btn-commute-any" onclick="toggleCommuteAny()">
-                      ✨ 通学時間にこだわらない（上限なし）
-                    </button>
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(2)">← 前に戻る</button>
-                  <div style="display: flex; gap: 8px; align-items: center;">
-                    <button type="button" class="btn-save-mypage-quick parent-edit-only"
-                      onclick="saveParentAnswersAndReturnMypage()" title="ここまでの変更を保存してマイページに戻ります">
-                      💾 変更を保存してマイページへ戻る
-                    </button>
-                    <button type="button" class="btn-solid-parent" onclick="nextParentSlide(4)">次へ進む</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親問4：通学手段の制限（自転車通学・徒歩通学対応） -->
-            <div id="pSlide4" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase">質問 4 / 10</span>
-                <h2 class="slide-question-title text-parent">許容する通学手段はどれですか？（複数選択可）</h2>
-
-                <div class="slide-input-wrap">
-                  <div class="big-tiles-group vertical-list" id="groupTransport">
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="transport" value="train"
-                        onchange="handleTransportCheckboxChange(this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">電車利用</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="transport" value="bus"
-                        onchange="handleTransportCheckboxChange(this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">路線バス利用</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="transport" value="school_bus"
-                        onchange="handleTransportCheckboxChange(this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">スクールバス利用可</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="transport" value="bicycle"
-                        onchange="handleTransportCheckboxChange(this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">自転車通学</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="transport" value="walk"
-                        onchange="handleTransportCheckboxChange(this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">徒歩通学のみ</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(3)">← 前に戻る</button>
-                  <button type="button" class="btn-solid-parent" onclick="nextParentSlide(5)">次へ進む</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親問5：年間学費の上限（シンプルなチェックボックスUI） -->
-            <div id="pSlide5" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase">質問 5 / 10</span>
-                <h2 class="slide-question-title text-parent">年間学費の上限の目安はどのくらいですか？</h2>
-
-                <div class="slide-input-wrap">
-                  <div class="big-tiles-group vertical-list" id="groupTuition">
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="tuition_radio" value="80"
-                        onchange="handleSingleCheckboxSelect('tuition', 80, this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">80万円未満</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="tuition_radio" value="100"
-                        onchange="handleSingleCheckboxSelect('tuition', 100, this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">100万円未満</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="tuition_radio" value="120"
-                        onchange="handleSingleCheckboxSelect('tuition', 120, this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">120万円未満</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="tuition_radio" value="150"
-                        onchange="handleSingleCheckboxSelect('tuition', 150, this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">150万円未満</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="tuition_radio" value="0"
-                        onchange="handleSingleCheckboxSelect('tuition', 0, this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">上限なし（こだわらない）</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(4)">← 前に戻る</button>
-                  <button type="button" class="btn-solid-parent" onclick="nextParentSlide(6)">次へ進む</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親問6：希望する学校形態（シンプルなチェックボックスUI） -->
-            <div id="pSlide6" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase">質問 6 / 10</span>
-                <h2 class="slide-question-title text-parent">希望する学校形態はどれですか？</h2>
-
-                <div class="slide-input-wrap">
-                  <div class="big-tiles-group vertical-list" id="groupGender">
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="gender_radio" value="coed"
-                        onchange="handleSingleCheckboxSelect('gender', 'coed', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">共学校のみ</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="gender_radio" value="boys"
-                        onchange="handleSingleCheckboxSelect('gender', 'boys', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">男子校のみ</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="gender_radio" value="girls"
-                        onchange="handleSingleCheckboxSelect('gender', 'girls', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">女子校のみ</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="gender_radio" value="any"
-                        onchange="handleSingleCheckboxSelect('gender', 'any', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">こだわらない</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(5)">← 前に戻る</button>
-                  <button type="button" class="btn-solid-parent" onclick="nextParentSlide(7)">次へ進む</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親問7：学校種別（私立/公立/国立 縦並び） -->
-            <div id="pSlide7" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase">質問 7 / 10</span>
-                <h2 class="slide-question-title text-parent">希望する学校種別はどれですか？（複数選択可）</h2>
-
-                <div class="slide-input-wrap">
-                  <div class="big-tiles-group vertical-list" id="groupCategory">
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="category" value="private"
-                        onchange="handleCategoryCheckboxChange(this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">私立中高一貫校</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="category" value="public"
-                        onchange="handleCategoryCheckboxChange(this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">公立中高一貫校</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="category" value="national"
-                        onchange="handleCategoryCheckboxChange(this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">国立大学附属中</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox" id="tileCategoryAny">
-                      <input type="checkbox" name="category" value="any" onchange="handleCategoryCheckboxChange(this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">こだわらない</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(6)">← 前に戻る</button>
-                  <div style="display: flex; gap: 8px; align-items: center;">
-                    <button type="button" class="btn-save-mypage-quick parent-edit-only"
-                      onclick="saveParentAnswersAndReturnMypage()" title="ここまでの変更を保存してマイページに戻ります">
-                      💾 変更を保存してマイページへ戻る
-                    </button>
-                    <button type="button" class="btn-solid-parent" onclick="nextParentSlide(8)">次へ進む</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親問8：宗教教育（シンプルなチェックボックスUI） -->
-            <div id="pSlide8" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase">質問 8 / 10</span>
-                <h2 class="slide-question-title text-parent">宗教教育についてのご希望はありますか？</h2>
-
-                <div class="slide-input-wrap">
-                  <div class="big-tiles-group vertical-list" id="groupReligion">
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="religion_radio" value="none"
-                        onchange="handleSingleCheckboxSelect('religion', 'none', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">無宗教が良い</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="religion_radio" value="christian"
-                        onchange="handleSingleCheckboxSelect('religion', 'christian', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">キリスト教系OK</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="religion_radio" value="buddhist"
-                        onchange="handleSingleCheckboxSelect('religion', 'buddhist', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">仏教系OK</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="religion_radio" value="any"
-                        onchange="handleSingleCheckboxSelect('religion', 'any', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">こだわらない</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(7)">← 前に戻る</button>
-                  <button type="button" class="btn-solid-parent" onclick="nextParentSlide(9)">次へ進む</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親問9：希望進学傾向（シンプルなチェックボックスUI） -->
-            <div id="pSlide9" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase">質問 9 / 10</span>
-                <h2 class="slide-question-title text-parent">希望する進学傾向はどちらですか？</h2>
-
-                <div class="slide-input-wrap">
-                  <div class="big-tiles-group vertical-list" id="groupUnivPath">
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="univpath_radio" value="attached"
-                        onchange="handleSingleCheckboxSelect('univpath', 'attached', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">大学附属系</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="univpath_radio" value="prep"
-                        onchange="handleSingleCheckboxSelect('univpath', 'prep', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">進学校系</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox">
-                      <input type="checkbox" name="univpath_radio" value="any"
-                        onchange="handleSingleCheckboxSelect('univpath', 'any', this)">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">こだわらない</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(8)">← 前に戻る</button>
-                  <button type="button" class="btn-solid-parent" onclick="nextParentSlide(10)">次へ進む</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親問10：求める校風（チェックボタン式UI・選択状態が一目瞭然） -->
-            <div id="pSlide10" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase">質問 10 / 10</span>
-                <h2 class="slide-question-title text-parent">求める校風や教育方針はどれですか？（最大3つまで）</h2>
-
-                <div class="slide-input-wrap">
-                  <div class="big-tiles-group vertical-list" id="groupAtmosphere">
-                    <label class="big-tile-checkbox vibe-check-tile">
-                      <input type="checkbox" name="vibe" value="free" onchange="toggleVibeCheckbox(this, 'free')">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">自由・自主性</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox vibe-check-tile">
-                      <input type="checkbox" name="vibe" value="stem" onchange="toggleVibeCheckbox(this, 'stem')">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">理数探究</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox vibe-check-tile">
-                      <input type="checkbox" name="vibe" value="support" onchange="toggleVibeCheckbox(this, 'support')">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">手厚い補習</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox vibe-check-tile">
-                      <input type="checkbox" name="vibe" value="global" onchange="toggleVibeCheckbox(this, 'global')">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">グローバル英語</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox vibe-check-tile">
-                      <input type="checkbox" name="vibe" value="manners" onchange="toggleVibeCheckbox(this, 'manners')">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">情操礼儀</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                    <label class="big-tile-checkbox vibe-check-tile">
-                      <input type="checkbox" name="vibe" value="both" onchange="toggleVibeCheckbox(this, 'both')">
-                      <span class="custom-check-box"><span class="check-icon">✓</span></span>
-                      <div class="tile-text-wrap">
-                        <strong class="tile-title">文武両道</strong>
-                      </div>
-                      <span class="tile-checked-badge">選択中</span>
-                    </label>
-                  </div>
-                  <div class="vibe-count-pill" id="vibeCountNotice">選択中: 0 / 3</div>
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(9)">← 前に戻る</button>
-                  <button type="button" class="btn-solid-parent" onclick="goToParentPhase2Slide()">
-                    フェーズ2（絶対に譲れない条件の選定）へ進む
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 親・フェーズ2：絶対に譲れない条件（ハードフィルター）の確定 -->
-            <div id="pSlidePhase2" class="question-slide">
-              <div class="card-surface single-focus-card">
-                <span class="badge-phase badge-strict">フェーズ 2</span>
-                <h2 class="slide-question-title text-parent">絶対に譲れない条件を選んでください</h2>
-
-                <div class="strict-selection-list" id="strictFilterCardsList">
-                  <!-- JavaScriptで動的生成 -->
-                </div>
-
-                <div class="slide-actions-bar between">
-                  <button type="button" class="btn-outline" onclick="prevParentSlide(10)">← 質問に戻る</button>
-                  <button type="button" class="btn-solid-parent" onclick="saveAndGenerateChildUrl()">
-                    保存して子供用URLを発行する
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- URL・QRコード発行完了カード -->
-            <div id="pSlideUrlToken" class="question-slide">
-              <div class="card-surface single-focus-card modal-token-card">
-                <span class="badge-tag-emerald">URL発行完了</span>
-                <h2 class="slide-question-title text-parent">子どもと共有できる専用URLを発行しました</h2>
-
-                <div class="token-share-container">
-                  <div class="qr-code-box" id="qrCodeContainer"></div>
-
-                  <div class="token-url-info">
-                    <label class="form-label text-parent">子ども用アクセスURL</label>
-                    <div class="url-copy-row">
-                      <input type="text" id="inputGeneratedUrl" class="input-field-readonly" readonly value=""
-                        placeholder="（URL発行ボタンを押すと表示されます）">
-                      <button type="button" class="btn-copy" onclick="copyChildUrl()">URLコピー</button>
-                    </div>
-                    <p class="copy-notice" id="copyNoticeMsg"></p>
-
-                    <div class="direct-jump-wrap"
-                      style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px;">
-                      <button type="button" class="btn-solid-child" onclick="openChildUrlInNewTab()"
-                        style="justify-content: center; font-size: 14px;">
-                        🔗 子ども画面を別のタブで開く
-                      </button>
-                      <button type="button" class="btn-outline-child" onclick="simulateChildLogin()"
-                        style="justify-content: center; border: 2px solid var(--koko-dark, #000); font-size: 14px;">
-                        📱 この画面で子どもの回答を始める
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="slide-actions-bar" style="margin-top: 24px;">
-                  <button type="button" class="btn-solid-parent pill-btn large-pill"
-                    onclick="finishParentRegistrationAndGoHome()"
-                    style="width: 100%; justify-content: center; font-size: 15px;">
-                    ✦ おうちの方の設定を完了してホームへ進む
-                  </button>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- 親向けダッシュボード -->
-        <div id="parentSubDashboardView" class="p-sub-view">
-          <div class="dashboard-intro-card">
-            <span class="badge-phase">親向けダッシュボード</span>
-            <h2 class="title-h2 text-parent">親子の共有ダッシュボード ＆ AIギャップ分析</h2>
-          </div>
-
-          <div class="school-dashboard-stack" id="schoolDashboardContainer">
-            <!-- JavaScriptで動的生成 -->
-          </div>
-        </div>
-
-      </section>
-
-
-      <!-- ========================================================
-           2. 子供画面（2択×全10問・全8タイプ学校スタイル診断）
-           ======================================================== -->
-      <section id="roleChildView" class="role-view">
-        <!-- 子供プログレスインジケーター（「あと〇もん！」進捗バー） -->
-        <div class="wizard-progress-card child-game-progress-card">
-          <div class="wizard-progress-text">
-            <span id="childProgressStepText" class="child-remaining-badge">あと 10 もん！</span>
-            <span id="childProgressSubTitle" class="child-progress-sub">全10もん中 1もんめ</span>
-          </div>
-          <div class="progress-bar-rail child-game-rail">
-            <div class="progress-bar-active child-game-fill" id="childProgressBarFill" style="width: 10%;"></div>
-          </div>
-        </div>
-
-        <!-- 2択×全10問 動的質問ステージ ＆ 結果画面 -->
-        <div class="wizard-viewport" id="childWizardViewport">
-
-          <!-- 1画面1問の2択カードステージ（JavaScriptでQ1〜Q10をアニメーション描画） -->
-          <div id="childStyleQuizSlide" class="question-slide active">
-            <div class="card-surface single-focus-card child-tap-quiz-card" id="childStyleQuizCard">
-              <div class="child-quiz-q-badge" id="childStyleQBadge">だい 1 もん</div>
-              <h2 class="slide-question-title text-child child-quiz-big-title" id="childStyleQTitle">
-                休み時間にやりたいのはどっち？
-              </h2>
-
-              <div class="child-binary-choice-stack" id="childStyleBinaryChoices">
-                <button type="button" class="child-binary-card choice-a" onclick="selectChildStyleAnswer('A', this)">
-                  <div class="binary-card-top">
-                    <span class="binary-letter-pill letter-a">A</span>
-                    <span class="binary-emoji-circle" style="background-color:#DBEAFE;">🔬</span>
-                  </div>
-                  <div class="binary-choice-text">実験や工作、読書にむちゅうになる</div>
-                </button>
-
-                <div class="binary-or-divider">どっち？</div>
-
-                <button type="button" class="child-binary-card choice-b" onclick="selectChildStyleAnswer('B', this)">
-                  <div class="binary-card-top">
-                    <span class="binary-letter-pill letter-b">B</span>
-                    <span class="binary-emoji-circle" style="background-color:#FFEDD5;">⚽</span>
-                  </div>
-                  <div class="binary-choice-text">グラウンドや体育館で思いっきり動く</div>
-                </button>
-              </div>
-
-              <div class="child-quiz-footer-nav" id="childStyleFooterNav" style="display: none;">
-                <button type="button" class="btn-child-quiz-back" id="btnChildStyleBack" style="display: none;"
-                  onclick="prevChildStyleQuestion()">← まえにもどる</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 子ども・診断結果：全8タイプ称号 ＋ おすすめ学校（図鑑にいれる！） ＋ ニックネーム設定 -->
-          <div id="cSlideResult" class="question-slide" style="display: none;">
-            <div class="card-surface single-focus-card child-result-celebration-card" style="position: relative; overflow: hidden;">
-              <!-- 単色フラット紙吹雪レイヤー -->
-              <div id="childConfettiLayer" class="child-confetti-layer" aria-hidden="true"></div>
-
-              <!-- はっけんかんりょう！スタンプバナー -->
-              <div class="child-clear-stamp-banner" id="childClearStampBanner">
-                <div class="child-clear-stamp-circle">
-                  <span class="clear-stamp-icon">🎉</span>
-                  <span class="clear-stamp-text">CLEAR!</span>
-                </div>
-                <div class="child-clear-stamp-copy">
-                  <h2 class="child-clear-main-title">はっけんかんりょう！</h2>
-                  <p class="child-clear-sub-text">キミの学校スタイルがわかったよ！</p>
-                </div>
-              </div>
-
-              <!-- 全8タイプの称号・アイコン・小学生向け解説ヒーローカード -->
-              <div id="childStyleResultTypeCard" class="child-style-result-type-card">
-                <!-- JavaScriptで動的生成 -->
-              </div>
-
-              <h3 class="slide-question-title text-child" style="margin-top: 20px; margin-bottom: 12px;">
-                このタイプにおすすめの学校
-              </h3>
-
-              <!-- その子に合ったおすすめ学校カード（図鑑にいれる！付き） -->
-              <div id="childMatchingFitBanner" style="display: none;"></div>
-              <div class="child-visual-schools-list" id="childRecommendedList"></div>
-
-              <!-- 親子画面のマイ学校図鑑へすぐ行けるボタン -->
-              <button type="button" class="btn-go-family-zukan-from-result"
-                onclick="saveChildPostResultProfile(false); exitOnboardingMode(); switchUserMode('family');">
-                📖 親子で「マイ学校図鑑」をみる ▶
-              </button>
-
-              <!-- 診断後のニックネーム ＆ アイコン登録カード（性別選択なし・シンプル） -->
-              <div class="child-post-profile-card" id="childPostProfileCard">
-                <h3 class="child-post-profile-title">✨ ニックネームとアイコンを決めよう！</h3>
-                <p class="child-post-profile-sub">あとからマイページでも変えられるよ</p>
-                <div class="onboarding-avatar-card" style="margin-bottom: 14px;">
-                  <div class="onboarding-avatar-preview" id="childRegAvatarPreview">
-                    <span id="childRegAvatarEmoji">👦</span>
-                  </div>
-                  <div class="avatar-selection-grid" id="childRegAvatarPickerGrid">
-                    <!-- JavaScriptで動的生成 -->
-                  </div>
-                </div>
-                <div class="slide-input-wrap" style="margin-bottom: 12px;">
-                  <label for="cInputNickname"
-                    style="display:block; font-size:14px; font-weight:800; color:var(--text-main); margin-bottom:6px;">
-                    ニックネーム
-                  </label>
-                  <input type="text" id="cInputNickname" class="input-field large-input" value=""
-                    placeholder="れい：そうた、ゆい">
-                </div>
-                <button type="button" class="btn-outline-child" style="width: 100%; justify-content: center;"
-                  onclick="saveChildPostResultProfile(true)">
-                  このニックネーム・アイコンで保存する
-                </button>
-              </div>
-
-              <div class="slide-actions-bar between" style="margin-top: 20px;">
-                <button type="button" class="btn-outline-child" onclick="startChildQuestionEdit()">
-                  ✎ もういちどやる
-                </button>
-                <button type="button" class="btn-solid-child" onclick="finishChildRegistrationAndGoHome()">
-                  ホームにもどる
-                </button>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-      </section>
-
-
-      <!-- ========================================================
-           3. 学校見学・文化祭の記録（1問1画面・何問何問中表示）
-           ======================================================== -->
-      <section id="roleReviewView" class="role-view">
-        <div class="screen-sub-header">
-          <button type="button" class="btn-back-icon" onclick="switchAppView('home')">&lt;</button>
-          <h2 class="screen-title">見学の記録</h2>
-          <span style="width: 32px;"></span>
-        </div>
-
-        <!-- 子供用：一覧画面（期待を記録 ＆ 振り返りメモをひとつの画面に統合表示） -->
-        <div id="reviewDashboardView" class="review-dashboard-wrapper">
-          <!-- 上段：【行く前】イベントへの期待・予定 -->
-          <div class="card-surface planned-events-intro-card" style="margin-bottom: 24px;">
-            <div class="phase-header">
-              <span class="badge-phase">見学予定</span>
-              <h3 class="title-h2 text-child">これから行く予定のイベント</h3>
-            </div>
-            <div class="planned-events-cards-grid" id="plannedEventsListContainer">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-          </div>
-
-          <!-- 下段：【行った後】振り返りメモ一覧 -->
-          <div class="card-surface saved-reviews-card-container">
-            <div class="after-section-header-row">
+        <!-- ② 希望条件フィルター（折りたたみアコーディオン） -->
+        <div class="card-flat parent-filter-accordion">
+          <button type="button" class="parent-filter-toggle" id="btnToggleParentFilter"
+            onclick="toggleParentFilterPanel()" aria-expanded="false">
+            <div class="pft-left">
+              <span class="pft-icon">⚙️</span>
               <div>
-                <span class="badge-phase">見学メモ一覧</span>
-                <h3 class="saved-reviews-title" style="margin-top: 4px;">行った学校の振り返り記録</h3>
-              </div>
-              <button type="button" class="btn-solid-child btn-sm" onclick="startDirectReviewWizard()">
-                ＋ 新しい見学を記録
-              </button>
-            </div>
-            <div class="saved-reviews-list" id="savedReviewCardsList">
-              <!-- JavaScriptで保存カードを表示 -->
-            </div>
-          </div>
-        </div>
-
-        <!-- 保護者用：記録一覧画面（子供が追加した学校が自動反映される） -->
-        <div id="parentReviewDashboardView" class="review-dashboard-wrapper" style="display: none;">
-          <div class="card-surface parent-review-intro-card" style="margin-bottom: 24px;">
-            <div class="phase-header">
-              <span class="badge-phase">保護者の記録</span>
-              <h3 class="title-h2 text-parent">お子さまの見学予定・保護者の記録</h3>
-            </div>
-            <div class="parent-plans-cards-grid" id="parentVisitPlansListContainer">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-          </div>
-
-          <!-- オーキャン・説明会の振り返りまとめカード（ホームから記録画面へ移行） -->
-          <div class="card-surface parent-review-summary-card">
-            <div class="phase-header">
-              <span class="badge-phase">見学まとめ</span>
-              <h3 class="title-h2 text-parent">オーキャン・説明会の振り返りまとめ</h3>
-            </div>
-            <div class="parent-summary-reviews-box" id="parentSummaryReviews">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-          </div>
-        </div>
-
-        <!-- 保護者用：記録専用画面（質問時はこれだけを全画面表示） -->
-        <div id="parentReviewEditorCard" class="card-surface parent-review-editor-card" style="display: none;">
-          <div class="review-wizard-header">
-            <div class="wizard-title-block">
-              <button type="button" class="btn-close-wizard-top" onclick="closeParentReviewEditor()" title="一覧にもどる">
-                &lt; 記録一覧にもどる
-              </button>
-              <h3 class="review-wizard-main-title" id="parentEditorTitle">【保護者の記録】見学メモを書く</h3>
-            </div>
-            <div class="wizard-step-counter-box">
-              <span class="step-counter-label">画面</span>
-              <span class="step-counter-numbers">保護者メモ</span>
-            </div>
-          </div>
-
-          <div class="parent-editor-body" style="padding: 24px 16px;">
-            <!-- 質問1：どこが一番気になりましたか？（子供と同じ選択肢） -->
-            <div class="parent-editor-section" style="margin-bottom: 28px;">
-              <span class="badge-phase">質問 1</span>
-              <h4 class="parent-q-title"
-                style="font-size: 16px; font-weight: bold; margin: 8px 0 12px 0; color: var(--koko-dark);">
-                どこが一番気になりましたか？
-              </h4>
-
-              <div class="r-choice-list" id="parentEditorPlaceChoiceContainer">
-                <label class="big-tile-checkbox review-tile">
-                  <input type="radio" name="parentReviewPlace" value="図書室や自習室などのべんきょうスペース" checked>
-                  <span class="tile-title">図書室や自習室などのべんきょうスペース</span>
-                  <span class="tile-sub">学習環境や蔵書数、自習のしやすさ</span>
-                </label>
-                <label class="big-tile-checkbox review-tile">
-                  <input type="radio" name="parentReviewPlace" value="理科室やパソコン室などのおもしろい実験設備">
-                  <span class="tile-title">理科室やパソコン室などのおもしろい実験設備</span>
-                  <span class="tile-sub">ICT機器や実験機材の充実度</span>
-                </label>
-                <label class="big-tile-checkbox review-tile">
-                  <input type="radio" name="parentReviewPlace" value="広い校庭・体育館などの運動設備">
-                  <span class="tile-title">広い校庭・体育館などの運動設備</span>
-                  <span class="tile-sub">運動施設やグラウンドの広さ・安全性</span>
-                </label>
-                <label class="big-tile-checkbox review-tile">
-                  <input type="radio" name="parentReviewPlace" value="先輩たちの部活動や文化祭の出し物・展示">
-                  <span class="tile-title">先輩たちの部活動や文化祭の出し物・展示</span>
-                  <span class="tile-sub">在校生の活気や主体的な取り組み</span>
-                </label>
-                <label class="big-tile-checkbox review-tile">
-                  <input type="radio" name="parentReviewPlace" value="きれいなカフェテリア（食堂）や中庭">
-                  <span class="tile-title">きれいなカフェテリア（食堂）や中庭</span>
-                  <span class="tile-sub">学食や休憩スペースの清潔さ・雰囲気</span>
-                </label>
-                <label class="big-tile-checkbox review-tile">
-                  <input type="radio" name="parentReviewPlace" value="先生や先輩たちがどんな雰囲気か">
-                  <span class="tile-title">先生や先輩たちがどんな雰囲気か</span>
-                  <span class="tile-sub">先生方の指導姿勢や生徒たちの挨拶・表情</span>
-                </label>
+                <div class="pft-title">希望条件フィルター</div>
+                <div class="pft-summary" id="parentFilterSummaryText">条件なし（全8校を表示中）</div>
               </div>
             </div>
-
-            <!-- 質問2：保護者の感想・メモ（自由記述のみ） -->
-            <div class="parent-editor-section" style="margin-bottom: 24px;">
-              <span class="badge-phase">質問 2</span>
-              <h4 class="parent-q-title"
-                style="font-size: 16px; font-weight: bold; margin: 8px 0 12px 0; color: var(--koko-dark);">
-                保護者の感想・メモ（自由記述）</h4>
-
-              <textarea id="parentEditorFreeMemo" class="koko-textarea" rows="5"
-                style="width: 100%; box-sizing: border-box; font-size: 14px; padding: 12px; border-radius: 12px; border: 2.5px solid var(--koko-dark);"
-                placeholder="例）校舎がとても清潔で、生徒たちの挨拶が気持ちよかったです。"></textarea>
-            </div>
-
-            <!-- アクションボタン -->
-            <div class="slide-actions-bar between" style="margin-top: 24px;">
-              <button type="button" class="btn-outline" onclick="closeParentReviewEditor()">
-                キャンセル
-              </button>
-              <button type="button" class="btn-solid-parent" onclick="saveParentReviewRecord()"
-                style="padding: 10px 24px; font-size: 14px;">
-                ✦ この内容で保存する
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- ==========================================
-             C. 子ども用「3秒ふりかえり」（表情アイコン1タップ＋任意メモ）
-             ========================================== -->
-        <div id="reviewWizardCard" class="card-surface review-wizard-card quick-review-card" style="display: none;">
-          <div class="review-wizard-header" style="margin-bottom: 14px;">
-            <div class="wizard-title-block">
-              <button type="button" class="btn-close-wizard-top" onclick="closeReviewWizard()" title="一覧にもどる">
-                ← まえにもどる
-              </button>
-              <span class="quick-review-pill">⚡ 3秒ふりかえり</span>
-              <h3 class="review-wizard-main-title" id="reviewWizardTargetTitle">ワクワク度を 1タップで きろく！</h3>
-            </div>
-          </div>
-
-          <div class="quick-review-body">
-            <!-- どの学校？ -->
-            <div class="quick-review-field">
-              <label for="reviewInputSchool" class="quick-review-label">🏫 どの学校？</label>
-              <select id="reviewInputSchool" class="select-field child-select">
-                <!-- JavaScriptで動的設定 -->
-              </select>
-            </div>
-
-            <!-- いつ？・なんのイベント？ -->
-            <div class="quick-review-chips-row">
-              <button type="button" class="quick-review-chip active" data-event="文化祭・学園祭"
-                onclick="selectQuickReviewEvent('文化祭・学園祭', this)">🎉 文化祭</button>
-              <button type="button" class="quick-review-chip" data-event="学校見学・説明会"
-                onclick="selectQuickReviewEvent('学校見学・説明会', this)">🏫 学校見学</button>
-              <button type="button" class="quick-review-chip" data-event="部活動・クラブ体験"
-                onclick="selectQuickReviewEvent('部活動・クラブ体験', this)">⚽ クラブ体験</button>
-            </div>
-
-            <!-- 5段階の表情アイコン（1タップで選択） -->
-            <div class="quick-review-mood-section">
-              <p class="quick-review-mood-heading" id="reviewRatingFieldLabel">今のワクワク度は どれ？</p>
-              <div class="quick-review-mood-grid" id="quickReviewMoodGrid">
-                <button type="button" class="quick-mood-btn active" data-rating="5" data-label="さいこう！" data-emoji="🤩"
-                  onclick="selectQuickReviewMood(5, 'さいこう！', '🤩', this)">
-                  <span class="quick-mood-emoji">🤩</span>
-                  <span class="quick-mood-text">さいこう！</span>
-                </button>
-                <button type="button" class="quick-mood-btn" data-rating="4" data-label="たのしい！" data-emoji="😄"
-                  onclick="selectQuickReviewMood(4, 'たのしい！', '😄', this)">
-                  <span class="quick-mood-emoji">😄</span>
-                  <span class="quick-mood-text">たのしい！</span>
-                </button>
-                <button type="button" class="quick-mood-btn" data-rating="3" data-label="ふつう" data-emoji="🙂"
-                  onclick="selectQuickReviewMood(3, 'ふつう', '🙂', this)">
-                  <span class="quick-mood-emoji">🙂</span>
-                  <span class="quick-mood-text">ふつう</span>
-                </button>
-                <button type="button" class="quick-mood-btn" data-rating="2" data-label="うーん" data-emoji="🤔"
-                  onclick="selectQuickReviewMood(2, 'うーん', '🤔', this)">
-                  <span class="quick-mood-emoji">🤔</span>
-                  <span class="quick-mood-text">うーん</span>
-                </button>
-                <button type="button" class="quick-mood-btn" data-rating="1" data-label="あわないかも" data-emoji="😣"
-                  onclick="selectQuickReviewMood(1, 'あわないかも', '😣', this)">
-                  <span class="quick-mood-emoji">😣</span>
-                  <span class="quick-mood-text">あわないかも</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 任意でひとことメモ -->
-            <div class="quick-review-field" style="margin-top: 14px;">
-              <label for="reviewFreeMemoInput" class="quick-review-label" id="reviewFreeMemoFieldLabel">
-                ✏️ ひとことメモ（かきたい人だけ）
-              </label>
-              <input type="text" id="reviewFreeMemoInput" class="input-field quick-review-memo-input"
-                placeholder="れい：理科室がひろかった！、先輩がやさしかった！">
-            </div>
-
-            <!-- 1タップ保存ボタン -->
-            <button type="button" class="btn-quick-review-save" id="btnSubmitReviewWizard"
-              onclick="saveReviewWizardRecord()">
-              ✨ これで きろくする！
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================================
-           4. マイページ画面（お子さま情報編集・アカウント設定）
-           ======================================================== -->
-      <section id="roleMypageView" class="role-view">
-        <div class="screen-sub-header">
-          <button type="button" class="btn-back-icon" onclick="switchAppView('home')">&lt;</button>
-          <h2 class="screen-title">マイページ</h2>
-          <span style="width: 32px;"></span>
-        </div>
-
-        <!-- マイページ プロフィールヘッダーカード（アイコンマーク ＆ 設定した名前 ＆ 編集ボタン） -->
-        <div class="card-surface mypage-profile-card" id="mypageProfileCard" style="margin-bottom: 20px;">
-          <div class="mypage-profile-flex">
-            <div class="profile-avatar-display" id="mypageAvatarDisplay" onclick="openProfileEditModal()"
-              title="タップしてアイコン・名前を変更">
-              <span class="avatar-emoji" id="mypageAvatarIcon">👦</span>
-              <span class="avatar-edit-badge">✎</span>
-            </div>
-            <div class="profile-meta-info">
-              <div class="profile-name-line">
-                <h3 class="profile-user-title" id="mypageUserNameDisplay">未設定</h3>
-                <span class="badge-role-pill" id="mypageUserRoleBadge">保護者</span>
-              </div>
-            </div>
-            <button type="button" class="btn-outline btn-sm btn-edit-profile-action" onclick="openProfileEditModal()">
-              ✎ プロフィール編集
-            </button>
-          </div>
-        </div>
-
-        <!-- いいねした学校カード（お気に入りリスト） -->
-        <div class="card-surface mypage-favorites-card" id="mypageFavoritesCard" style="margin-bottom: 20px;">
-          <div class="phase-header">
-            <h3 class="title-h2"><span style="color: var(--koko-pink); margin-right: 4px;">♥</span>いいねした学校</h3>
-          </div>
-          <div class="mypage-favorite-schools-list" id="mypageFavoriteSchoolsList">
-            <!-- JavaScriptで動的生成 -->
-          </div>
-        </div>
-
-        <!-- おうちの方の条件設定カード（保護者マイページのみ表示） -->
-        <div class="card-surface mypage-parent-conditions-card" id="mypageParentConditionsSection"
-          style="margin-bottom: 20px;">
-          <div class="phase-header flex-between-header">
-            <div>
-              <span class="badge-phase">保護者設定</span>
-              <h3 class="title-h2 text-parent">✦ おうちの方の条件設定</h3>
-            </div>
-            <button type="button" class="btn-edit-answers-pill" onclick="startParentConditionEdit()">
-              ✎ 条件を編集する
-            </button>
-          </div>
-          <div class="mypage-parent-conditions-box" id="mypageParentConditionsSummary">
-            <!-- JavaScriptで動的生成 -->
-          </div>
-        </div>
-
-        <!-- 質問回答済みデータ（質問回答データ：回答を編集するボタンの表示のみ） -->
-        <div class="card-surface mypage-child-answers-card" id="mypageChildAnswersCard" style="margin-bottom: 20px;">
-          <div class="phase-header flex-between-header" style="margin-bottom: 0;">
-            <div>
-              <h3 class="title-h2 text-child" style="margin: 0;">質問回答データ</h3>
-            </div>
-            <button type="button" class="btn-edit-answers-pill" id="btnEditChildAnswersMypage"
-              onclick="startChildQuestionEdit()">
-              ✎ 回答を編集する
-            </button>
-          </div>
-          <div class="mypage-answers-summary-box" id="mypageChildAnswersSummary" style="display: none;"></div>
-        </div>
-
-        <!-- テスト用メニュー（誤タップ防止のため最下部に控えめに配置） -->
-        <div class="mypage-test-menu-card" id="mypageAccountSection">
-          <div class="mypage-test-menu-header">
-            <span class="mypage-test-menu-label">テスト用メニュー</span>
-          </div>
-          <div class="mypage-test-menu-actions">
-            <button type="button" class="btn-test-menu-demo" onclick="loadDemoData()">
-              💡 デモデータで体験する
-            </button>
-            <button type="button" class="btn-test-menu-reset" onclick="resetAppData()">
-              🗑️ データをリセット
-            </button>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- ========================================================
-           0-4. 学校詳細画面（独立した本物の画面：背景に他画面を表示しない）
-           ======================================================== -->
-      <section id="roleSchoolDetailView" class="role-view">
-        <!-- 上部固定ナビゲーションバー（保護者画面は従来デザイン、子ども画面はシンプルピル表示） -->
-        <div class="school-detail-screen-header">
-          <button type="button" class="btn-screen-back" onclick="goBackFromSchoolDetail()" aria-label="もどる">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-            <span class="back-btn-parent-text">一覧にもどる</span>
+            <span class="pft-arrow" id="parentFilterArrow">▼</span>
           </button>
-          <span class="school-detail-screen-title" id="schoolDetailTopBarTitle">学校の詳しい案内</span>
-          <button type="button" class="btn-screen-fav-top" id="btnDetailFavTop" onclick="toggleDetailFavFromTop(this)"
-            title="お気に入り">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path
-                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-            <span id="btnDetailFavTopLabel" class="fav-top-child-label">いいね</span>
-          </button>
+
+          <div class="parent-filter-body" id="parentFilterBody" style="display: none;">
+            <p class="prototype-note" style="text-align: left; margin-bottom: 12px;">
+              ※設定した条件は子ども画面のおすすめ学校一覧に自動反映されます（首都圏の代表8校テスト版）
+            </p>
+
+            <!-- 通学時間の上限 -->
+            <div class="pf-field">
+              <label class="pf-label">🚃 通学時間の上限（目安）</label>
+              <div class="pf-chip-row" id="pfCommuteRow">
+                <button type="button" class="pf-chip active" data-val="0"
+                  onclick="setParentCondition('commuteMax', 0)">こだわらない</button>
+                <button type="button" class="pf-chip" data-val="25"
+                  onclick="setParentCondition('commuteMax', 25)">25分以内</button>
+                <button type="button" class="pf-chip" data-val="30"
+                  onclick="setParentCondition('commuteMax', 30)">30分以内</button>
+                <button type="button" class="pf-chip" data-val="35"
+                  onclick="setParentCondition('commuteMax', 35)">35分以内</button>
+              </div>
+            </div>
+
+            <!-- 共学・別学 -->
+            <div class="pf-field">
+              <label class="pf-label">🏫 学校の形（共学・別学）</label>
+              <div class="pf-chip-row" id="pfGenderRow">
+                <button type="button" class="pf-chip active" data-val="any"
+                  onclick="setParentCondition('genderType', 'any')">こだわらない</button>
+                <button type="button" class="pf-chip" data-val="coed"
+                  onclick="setParentCondition('genderType', 'coed')">共学</button>
+                <button type="button" class="pf-chip" data-val="boys"
+                  onclick="setParentCondition('genderType', 'boys')">男子校</button>
+                <button type="button" class="pf-chip" data-val="girls"
+                  onclick="setParentCondition('genderType', 'girls')">女子校</button>
+              </div>
+            </div>
+
+            <!-- 年間学費の目安 -->
+            <div class="pf-field">
+              <label class="pf-label">💴 年間学費の目安</label>
+              <div class="pf-chip-row" id="pfTuitionRow">
+                <button type="button" class="pf-chip active" data-val="0"
+                  onclick="setParentCondition('tuitionMax', 0)">こだわらない</button>
+                <button type="button" class="pf-chip" data-val="900000"
+                  onclick="setParentCondition('tuitionMax', 900000)">90万円以内</button>
+                <button type="button" class="pf-chip" data-val="1000000"
+                  onclick="setParentCondition('tuitionMax', 1000000)">100万円以内</button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- その学校の情報だけを表示するコンテナ -->
-        <div id="schoolDetailScreenContent" class="school-detail-screen-content">
-          <!-- JavaScriptで動的生成 -->
+        <!-- ① 見学振り返りタイムライン（メイン） -->
+        <div class="section-head-row" style="margin-top: 18px;">
+          <h1 class="section-title-parent">💬 お子さまの見学ふりかえり</h1>
+        </div>
+
+        <div class="parent-timeline-stack" id="parentReviewTimeline">
+          <!-- JavaScriptで新しい順に動的生成 -->
+        </div>
+
+        <!-- デモ検証用テストメニュー（最下部に控えめに配置） -->
+        <div class="test-menu-box">
+          <div class="test-menu-label">テスト用メニュー</div>
+          <div class="test-menu-actions">
+            <button type="button" class="btn-test-demo" onclick="loadSampleDemoData()">💡 デモデータで体験する</button>
+            <button type="button" class="btn-test-reset" onclick="resetAllKokoData()">🗑️ データをリセット</button>
+          </div>
         </div>
       </section>
 
     </main>
 
     <!-- ========================================================
-         学校詳細情報ポップアップモーダル（どの画面でもオーバーレイ表示・モーダルシフト対応）
+         記録完了お祝いモーダル（子どもが「記録して共有する！」押下時）
          ======================================================== -->
-    <div id="schoolDetailModalOverlay" class="school-modal-overlay school-detail-popup-overlay"
-      onclick="closeSchoolDetailModalOnBackdrop(event)" style="display: none;" role="dialog" aria-modal="true"
-      aria-labelledby="schoolDetailModalTitle">
-      <div class="school-modal-dialog school-detail-popup-dialog">
-        <!-- 右上の閉じる「×」ボタン -->
-        <button type="button" class="btn-modal-close" onclick="closeSchoolDetailModal()" aria-label="閉じる">×</button>
-        <!-- モーダル上部バー（案内タイトル ＆ お気に入り） -->
-        <div class="modal-sticky-top-bar">
-          <span class="modal-top-bar-title">✦ 学校の詳しい案内</span>
-          <button type="button" class="btn-screen-fav-top" id="btnDetailFavTopModal"
-            onclick="toggleDetailFavFromTop(this)" title="お気に入り">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path
-                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
+    <div id="reviewCompleteOverlay" class="modal-overlay" style="display: none;"
+      onclick="if(event.target.id==='reviewCompleteOverlay') closeReviewCompleteModal()">
+      <div class="modal-card celebration-modal-card">
+        <div class="confetti-layer" id="reviewConfettiLayer" aria-hidden="true"></div>
+        <div class="celebration-stamp-circle">🎉</div>
+        <h3 class="celebration-title">きろくできたよ！</h3>
+        <p class="celebration-sub">おうちの人の画面にも とどいたよ！<br>どんなスタンプが返ってくるか たのしみだね！</p>
+        <div class="celebration-actions">
+          <button type="button" class="btn-child-primary" onclick="closeReviewCompleteModal()">
+            リストにもどる
+          </button>
+          <button type="button" class="btn-outline-flat"
+            onclick="closeReviewCompleteModal(); switchMainMode('parent');">
+            👩 保護者画面で確認してみる
           </button>
         </div>
-        <!-- モーダル詳細コンテンツ -->
-        <div id="schoolDetailModalContent" class="school-detail-modal-body-scroll">
-          <!-- JavaScriptで動的生成 -->
-        </div>
       </div>
     </div>
 
-
-    <!-- ========================================================
-         プロフィール編集モーダル（アイコン選択・お名前編集）
-         ======================================================== -->
-    <div id="profileEditModalOverlay" class="school-modal-overlay" onclick="closeProfileEditModalOnBackdrop(event)"
-      style="display: none;">
-      <div class="school-modal-dialog profile-edit-modal-dialog">
-        <button type="button" class="btn-modal-close" onclick="closeProfileEditModal()" aria-label="閉じる">×</button>
-        <div class="profile-modal-body">
-          <div class="phase-header" style="margin-bottom: 16px;">
-            <span class="badge-phase">設定</span>
-            <h3 class="title-h2" id="profileEditModalTitle">プロフィールを編集</h3>
-          </div>
-
-          <div class="profile-edit-field-group">
-            <label class="edit-field-label">アイコンマークを選択</label>
-            <div class="avatar-picker-grid" id="avatarPickerGrid">
-              <!-- JavaScriptで動的生成 -->
-            </div>
-          </div>
-
-          <div class="profile-edit-field-group" style="margin-top: 16px;">
-            <label class="edit-field-label" for="editProfileNameInput">お名前・ニックネーム</label>
-            <input type="text" id="editProfileNameInput" class="input-field large-input" placeholder="ニックネームを入力">
-          </div>
-
-          <div class="slide-actions-bar between" style="margin-top: 24px;">
-            <button type="button" class="btn-outline" onclick="closeProfileEditModal()">キャンセル</button>
-            <button type="button" class="btn-solid-parent" id="btnSaveProfileModal" onclick="saveProfileFromModal()">
-              変更を保存する
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 絶対に譲れない条件 編集モーダル（マイページから直接変更・解除） -->
-    <div id="strictFilterEditModal" class="strict-modal-backdrop" aria-hidden="true">
-      <div class="strict-modal-dialog">
-        <div class="strict-modal-header">
-          <div>
-            <span class="badge-phase badge-strict" style="font-size: 11px;">条件更新</span>
-            <h3 class="title-h2" style="font-size: 18px; margin: 4px 0 0 0;">🛡 絶対に譲れない条件の編集</h3>
-          </div>
-          <button type="button" class="btn-modal-close" onclick="closeStrictFilterEditModal()"
-            aria-label="閉じる">×</button>
-        </div>
-        <div class="strict-modal-body">
-          <div id="strictModalCardsContainer" class="strict-selection-list">
-            <!-- JavaScriptで動的生成 -->
-          </div>
-        </div>
-        <div class="strict-modal-footer">
-          <button type="button" class="btn-outline btn-sm" onclick="clearAllStrictFiltersModal()">すべて解除する</button>
-          <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn-outline btn-sm" onclick="closeStrictFilterEditModal()">キャンセル</button>
-            <button type="button" class="btn-solid-parent btn-sm" onclick="saveStrictFiltersFromModal()">変更</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========================================================
-         Koko* スマホ固定ボトムナビゲーション (下部4項目)
-         ======================================================== -->
-    <nav class="koko-bottom-nav" aria-label="モバイルボトムナビゲーション">
-      <button type="button" class="bottom-nav-item active" id="bNavHome" onclick="switchAppView('home')">
-        <span class="b-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            <polyline points="9 22 9 12 15 12 15 22" />
-          </svg>
-        </span>
-        <span class="b-nav-label">ホーム</span>
-      </button>
-      <button type="button" class="bottom-nav-item" id="bNavSearch" onclick="switchAppView('search')">
-        <span class="b-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-        </span>
-        <span class="b-nav-label">探す</span>
-      </button>
-      <button type="button" class="bottom-nav-item" id="bNavReview" onclick="switchAppView('review')">
-        <span class="b-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" y1="13" x2="8" y2="13" />
-            <line x1="16" y1="17" x2="8" y2="17" />
-          </svg>
-        </span>
-        <span class="b-nav-label">記録</span>
-      </button>
-      <button type="button" class="bottom-nav-item" id="bNavMypage" onclick="switchAppView('mypage')">
-        <span class="b-nav-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-        </span>
-        <span class="b-nav-label">マイページ</span>
-      </button>
-    </nav>
-
-    <!-- 子ども用：「図鑑にいれる！」気になるタグ1タップ選択モーダル -->
-    <div id="zukanTagSelectOverlay" class="school-modal-overlay zukan-tag-modal-overlay"
-      onclick="if(event.target.id==='zukanTagSelectOverlay') closeZukanTagSelectModal()" style="display: none;"
-      role="dialog" aria-modal="true" aria-labelledby="zukanTagModalTitle">
-      <div class="school-modal-dialog zukan-tag-modal-dialog">
-        <button type="button" class="btn-modal-close" onclick="closeZukanTagSelectModal()" aria-label="とじる">×</button>
-        <div class="zukan-tag-modal-body">
-          <div class="zukan-tag-modal-badge">📖 マイ学校図鑑</div>
-          <h3 class="zukan-tag-modal-title" id="zukanTagModalTitle">この学校を図鑑にいれる！</h3>
-          <p class="zukan-tag-modal-sub">どこが気になった？ 1タップでえらんでね</p>
-          <div class="zukan-reason-tags-grid" id="zukanReasonTagsGrid">
-            <!-- JavaScriptで気になるタグボタンを動的生成 -->
-          </div>
-          <div class="zukan-tag-modal-footer" id="zukanTagModalRemoveWrap" style="display: none;">
-            <button type="button" class="btn-zukan-remove-entry" onclick="removeCurrentModalSchoolFromZukan()">
-              図鑑からはずす
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 親子共有：「マイ学校図鑑」カードタップ時の詳細モーダル（3つの推しポイント＋親ワンタップスタンプ） -->
-    <div id="zukanDetailModalOverlay" class="school-modal-overlay zukan-detail-modal-overlay"
-      onclick="if(event.target.id==='zukanDetailModalOverlay') closeZukanDetailModal()" style="display: none;"
-      role="dialog" aria-modal="true" aria-labelledby="zukanDetailModalTitle">
-      <div class="school-modal-dialog zukan-detail-modal-dialog">
-        <button type="button" class="btn-modal-close" onclick="closeZukanDetailModal()" aria-label="とじる">×</button>
-        <div id="zukanDetailModalBody" class="zukan-detail-modal-body">
-          <!-- JavaScriptで動的生成 -->
-        </div>
-      </div>
-    </div>
-
-    <!-- 子ども向けごほうびミニトースト -->
-    <div id="childRewardToast" class="child-reward-toast" aria-live="polite"></div>
-
-    <!-- フッター -->
-    <footer class="app-global-footer">
-      <div class="footer-inner">
-        <p class="footer-app-name">Koko* 「ここでいい」から、「ここがいい」へ。</p>
-        <p class="footer-spec-note">自分に合う学校を見つける 中学受験サポートアプリ</p>
-      </div>
-    </footer>
+    <!-- トースト通知 -->
+    <div id="kokoToast" class="koko-toast" aria-live="polite"></div>
 
   </div>
 
-  <script src="nationwide_schools.js?v=20261206_2"></script>
-  <script src="app.js?v=20261206_2"></script>
+  <script src="app.js?v=20261212"></script>
 </body>
 
 </html>
