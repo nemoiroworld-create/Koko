@@ -1190,7 +1190,7 @@ function renderSchoolThemeIllustrationSvg(school) {
 }
 
 // ==========================================
-// 子ども画面専用：学校ビジュアルバナー（雰囲気別イラスト＋図鑑にいれる！ボタン）
+// 子ども画面専用：学校ビジュアルバナー（雰囲気別イラスト＋いいねハートボタン）
 // ==========================================
 function renderChildCampusVisualBanner(school, height = '148px', options = {}) {
   if (!school) return '';
@@ -1201,8 +1201,8 @@ function renderChildCampusVisualBanner(school, height = '148px', options = {}) {
     <div class="school-campus-visual-banner" style="height:${height}; position:relative; border-radius:18px; overflow:hidden; background-color:#BAE6FD; border: 1px solid #E2E8F0;">
       ${renderSchoolThemeIllustrationSvg(school)}
       ${showFloatingHeart ? `
-        <button type="button" class="btn-floating-card-heart child-zukan-fav-pill ${heartActive}" data-school-zukan-btn="${school.school_id}" onclick="event.stopPropagation(); openZukanTagSelectModal('${school.school_id}');" title="マイ学校図鑑にいれる" aria-label="図鑑にいれる！">
-          <span class="fav-pill-txt">${school.is_favorite ? '✓ 図鑑いり！' : '📖 図鑑にいれる！'}</span>
+        <button type="button" class="btn-floating-card-heart ${heartActive}" data-school-fav-btn="${school.school_id}" onclick="event.stopPropagation(); toggleSchoolFavorite('${school.school_id}', this);" title="いいね" aria-label="いいね">
+          ${getHeartSvg(school.is_favorite)}
         </button>
       ` : ''}
     </div>
@@ -2690,21 +2690,21 @@ function renderParentZukanConversationHint() {
   const box = document.getElementById('parentZukanConvoHintBox');
   if (!box) return;
 
-  const entries = ensureZukanEntries();
-  if (entries.length === 0) {
+  const favSchools = SCHOOL_DATABASE.filter(s => s.is_favorite);
+  if (favSchools.length === 0) {
     box.innerHTML = `
       <div class="parent-zukan-hint-empty">
-        <p class="pzh-empty-text">まだ「マイ学校図鑑」に学校がありません。<br>お子さまが気になる学校を図鑑に入れると、今夜の食卓での会話ヒントが1つここに届きます。</p>
+        <p class="pzh-empty-text">まだ「いいね」した学校がありません。<br>お子さまが気になる学校に「いいね」すると、今夜の食卓での会話ヒントが1つここに届きます。</p>
       </div>
     `;
     return;
   }
 
-  // 最新の登録校＆子どもが選んだ気になるタグをもとにシンプルな会話ヒントを1つ生成
-  const latest = entries[entries.length - 1];
-  const school = SCHOOL_DATABASE.find(s => s.school_id === latest.school_id);
+  // 最新のいいね校をもとにシンプルな会話ヒントを1つ生成
+  const school = favSchools[favSchools.length - 1];
   const schoolName = school ? school.name : '気になる学校';
-  const tag = latest.tag || '気になるポイント';
+  const theme = getSchoolZukanTheme(school);
+  const tag = theme ? theme.defaultTag : '気になるポイント';
 
   let askText = `「${schoolName}のどんなところが楽しそうに見えた？」`;
   if (tag.includes('じっけん')) {
@@ -2724,11 +2724,11 @@ function renderParentZukanConversationHint() {
   box.innerHTML = `
     <div class="parent-zukan-hint-active">
       <div class="pzh-school-meta">
-        <span class="pzh-school-pill">📖 ${escapeFamilyHtml(schoolName)}</span>
+        <span class="pzh-school-pill">❤️ ${escapeFamilyHtml(schoolName)}</span>
         <span class="pzh-tag-pill">${escapeFamilyHtml(tag)}</span>
       </div>
       <p class="pzh-question-bubble">
-        「${escapeFamilyHtml(tag)}」というタグがついています。<br>
+        お子さまが「${escapeFamilyHtml(schoolName)}」をいいねしています。<br>
         <strong>${escapeFamilyHtml(askText)}</strong>と聞いてみましょう。
       </p>
     </div>
@@ -2736,58 +2736,37 @@ function renderParentZukanConversationHint() {
 }
 
 function renderChildSchoolZukan() {
-  const entries = ensureZukanEntries();
-  const TOTAL_SLOTS = 6;
-  const count = entries.length;
-  const remaining = Math.max(0, TOTAL_SLOTS - count);
-
-  const countEl = document.getElementById('childZukanCountText');
-  const remainEl = document.getElementById('childZukanRemainingText');
-
-  if (countEl) countEl.textContent = `${count} / ${TOTAL_SLOTS} 校`;
-  if (remainEl) {
-    remainEl.textContent = remaining === 0
-      ? '🎉 6校コンプリート！親子で見てみよう'
-      : `あと ${remaining}校 あつめよう！`;
-  }
-
-  renderFamilyZukan();
   renderParentZukanConversationHint();
 }
 
 function syncAllZukanUIs() {
-  const entries = ensureZukanEntries();
-  const zukanIds = new Set(entries.map(e => e.school_id));
-
-  // カード上の「図鑑にいれる！ / 図鑑いり！」ボタンを全同期
-  document.querySelectorAll('[data-school-zukan-btn]').forEach(btn => {
-    const sid = btn.getAttribute('data-school-zukan-btn');
-    const isIn = zukanIds.has(sid);
-    btn.classList.toggle('active', isIn);
-    btn.innerHTML = `<span class="fav-pill-txt">${isIn ? '✓ 図鑑いり！' : '📖 図鑑にいれる！'}</span>`;
+  // カード上のハート（いいね）ボタンを全同期
+  document.querySelectorAll('[data-school-fav-btn]').forEach(btn => {
+    const sid = btn.getAttribute('data-school-fav-btn');
+    const sch = SCHOOL_DATABASE.find(s => s.school_id === sid);
+    const isFav = !!(sch && sch.is_favorite);
+    btn.classList.toggle('active', isFav);
+    btn.innerHTML = getHeartSvg(isFav);
   });
 
   // 詳細画面上部のボタンも同期
   if (currentDetailSchoolId) {
-    const isIn = zukanIds.has(currentDetailSchoolId);
+    const sch = SCHOOL_DATABASE.find(s => s.school_id === currentDetailSchoolId);
+    const isFav = !!(sch && sch.is_favorite);
     const btnTopFav = document.getElementById('btnDetailFavTop');
     const btnTopFavLabel = document.getElementById('btnDetailFavTopLabel');
-    if (btnTopFav) btnTopFav.classList.toggle('active', isIn);
-    if (btnTopFavLabel) btnTopFavLabel.textContent = isIn ? '図鑑いり！' : '図鑑にいれる！';
+    if (btnTopFav) btnTopFav.classList.toggle('active', isFav);
+    if (btnTopFavLabel) btnTopFavLabel.textContent = isFav ? 'いいね中' : 'いいね';
   }
 
   if (isFavoriteFilterActive) {
     renderSchoolSearchList();
   }
-  renderChildSchoolZukan();
+  renderParentZukanConversationHint();
   renderMypageFavorites();
 }
 
 function toggleSchoolFavorite(schoolId, btnEl) {
-  if (currentUserMode === 'child') {
-    openZukanTagSelectModal(schoolId);
-    return;
-  }
   const school = SCHOOL_DATABASE.find(s => s.school_id === schoolId);
   if (school) {
     school.is_favorite = !school.is_favorite;
@@ -4204,10 +4183,6 @@ function closeSchoolDetailModalOnBackdrop(e) {
 
 function toggleDetailFavFromTop(btnEl) {
   if (!currentDetailSchoolId) return;
-  if (currentUserMode === 'child') {
-    openZukanTagSelectModal(currentDetailSchoolId);
-    return;
-  }
   const school = SCHOOL_DATABASE.find(s => s.school_id === currentDetailSchoolId);
   if (!school) return;
 
@@ -4225,7 +4200,7 @@ function toggleDetailFavFromTop(btnEl) {
   } else {
     AppSchema.school_zukan = (AppSchema.school_zukan || []).filter(e => e.school_id !== school.school_id);
   }
-  renderChildSchoolZukan();
+  syncAllZukanUIs();
   saveAppStateToLocalStorage();
 
   // 上部ボタンの表示更新

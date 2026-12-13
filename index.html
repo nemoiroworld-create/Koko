@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700&family=Quicksand:wght@600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212_2">
+  <link rel="stylesheet" href="style.css?v=20261213_1">
 </head>
 
 <body class="welcome-active">
@@ -99,7 +99,7 @@
             </div>
           </div>
 
-          <!-- マイ学校図鑑連動：今夜の食卓での会話ヒント（1つシンプル表示） -->
+          <!-- いいね連動：今夜の食卓での会話ヒント（1つシンプル表示） -->
           <div class="home-section-card parent-zukan-hint-card" id="parentZukanConvoHintCard">
             <div class="home-section-header" style="margin-bottom: 10px;">
               <div class="section-title-wrap">
@@ -1055,7 +1055,7 @@
             </div>
           </div>
 
-          <!-- 子ども・診断結果：全8タイプ称号 ＋ おすすめ学校（図鑑にいれる！） ＋ ニックネーム設定 -->
+          <!-- 子ども・診断結果：全8タイプ称号 ＋ おすすめ学校 ＋ ニックネーム設定 -->
           <div id="cSlideResult" class="question-slide" style="display: none;">
             <div class="card-surface single-focus-card child-result-celebration-card" style="position: relative; overflow: hidden;">
               <!-- 単色フラット紙吹雪レイヤー -->
@@ -1082,7 +1082,7 @@
                 このタイプにおすすめの学校
               </h3>
 
-              <!-- その子に合ったおすすめ学校カード（図鑑にいれる！付き） -->
+              <!-- その子に合ったおすすめ学校カード -->
               <div id="childMatchingFitBanner" style="display: none;"></div>
               <div class="child-visual-schools-list" id="childRecommendedList"></div>
 
@@ -1610,40 +1610,6 @@
       </button>
     </nav>
 
-    <!-- 子ども用：「図鑑にいれる！」気になるタグ1タップ選択モーダル -->
-    <div id="zukanTagSelectOverlay" class="school-modal-overlay zukan-tag-modal-overlay"
-      onclick="if(event.target.id==='zukanTagSelectOverlay') closeZukanTagSelectModal()" style="display: none;"
-      role="dialog" aria-modal="true" aria-labelledby="zukanTagModalTitle">
-      <div class="school-modal-dialog zukan-tag-modal-dialog">
-        <button type="button" class="btn-modal-close" onclick="closeZukanTagSelectModal()" aria-label="とじる">×</button>
-        <div class="zukan-tag-modal-body">
-          <div class="zukan-tag-modal-badge">📖 マイ学校図鑑</div>
-          <h3 class="zukan-tag-modal-title" id="zukanTagModalTitle">この学校を図鑑にいれる！</h3>
-          <p class="zukan-tag-modal-sub">どこが気になった？ 1タップでえらんでね</p>
-          <div class="zukan-reason-tags-grid" id="zukanReasonTagsGrid">
-            <!-- JavaScriptで気になるタグボタンを動的生成 -->
-          </div>
-          <div class="zukan-tag-modal-footer" id="zukanTagModalRemoveWrap" style="display: none;">
-            <button type="button" class="btn-zukan-remove-entry" onclick="removeCurrentModalSchoolFromZukan()">
-              図鑑からはずす
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 親子共有：「マイ学校図鑑」カードタップ時の詳細モーダル（3つの推しポイント＋親ワンタップスタンプ） -->
-    <div id="zukanDetailModalOverlay" class="school-modal-overlay zukan-detail-modal-overlay"
-      onclick="if(event.target.id==='zukanDetailModalOverlay') closeZukanDetailModal()" style="display: none;"
-      role="dialog" aria-modal="true" aria-labelledby="zukanDetailModalTitle">
-      <div class="school-modal-dialog zukan-detail-modal-dialog">
-        <button type="button" class="btn-modal-close" onclick="closeZukanDetailModal()" aria-label="とじる">×</button>
-        <div id="zukanDetailModalBody" class="zukan-detail-modal-body">
-          <!-- JavaScriptで動的生成 -->
-        </div>
-      </div>
-    </div>
-
     <!-- 子ども向けごほうびミニトースト -->
     <div id="childRewardToast" class="child-reward-toast" aria-live="polite"></div>
 
@@ -1657,8 +1623,8 @@
 
   </div>
 
-  <script src="nationwide_schools.js?v=20261212_2"></script>
-  <script src="app.js?v=20261212_2"></script>
+  <script src="nationwide_schools.js?v=20261213_1"></script>
+  <script src="app.js?v=20261213_1"></script>
 </body>
 
 </html>
